@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode", "SmartHome.BlockCode\SmartHome.BlockCode.csproj", "{3C4218FE-5169-4ABA-BF25-2906C8BE1112}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{EC363AF5-C37E-4CA1-A89D-155892C783BE}"
+	ProjectSection(SolutionItems) = preProject
+		Directory.Build.props = Directory.Build.props
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode.Unit.Tests", "SmartHome.BlockCode.Unit.Tests\SmartHome.BlockCode.Unit.Tests.csproj", "{37A14C24-80C8-4F7F-99C7-9A623E77666F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{F059E5DB-1828-4657-9014-2EB9BE4B2A29}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BlockCode", "BlockCode", "{3490D71F-623F-4BEA-9AB9-7472C8474E85}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3C4218FE-5169-4ABA-BF25-2906C8BE1112}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C4218FE-5169-4ABA-BF25-2906C8BE1112}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C4218FE-5169-4ABA-BF25-2906C8BE1112}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C4218FE-5169-4ABA-BF25-2906C8BE1112}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37A14C24-80C8-4F7F-99C7-9A623E77666F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37A14C24-80C8-4F7F-99C7-9A623E77666F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37A14C24-80C8-4F7F-99C7-9A623E77666F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37A14C24-80C8-4F7F-99C7-9A623E77666F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{37A14C24-80C8-4F7F-99C7-9A623E77666F} = {F059E5DB-1828-4657-9014-2EB9BE4B2A29}
+		{3C4218FE-5169-4ABA-BF25-2906C8BE1112} = {3490D71F-623F-4BEA-9AB9-7472C8474E85}
+		{F059E5DB-1828-4657-9014-2EB9BE4B2A29} = {3490D71F-623F-4BEA-9AB9-7472C8474E85}
+	EndGlobalSection
+EndGlobal
