@@ -3,6 +3,7 @@ using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
+using SmartHome.BlockCode.Parsing.Extensions;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Parsing;
@@ -43,7 +44,7 @@ public readonly struct ValuePropertyInfo
     public ValuePropertyInfo(PropertyInfo prop)
     {
         ArgumentNullException.ThrowIfNull(prop);
-        if (!prop.IsBlockCodeValue())
+        if (!prop.PropertyType.IsBlockCodeValue())
             throw new BlockCodeSerializerException(
                 $"Property {prop.PropertyType}:{prop.Name} is not {nameof(IBlockCodeValue)}");
         Attributes = prop.GetCustomAttributes<BlockCodeContentAttribute>().ToArray();
@@ -69,7 +70,7 @@ public readonly struct ValuePropertyInfo
         var value = PropertyInfo.GetValue(srcValue);
         if (value is not IBlockCodeValue dataBlock)
         {
-            if (PropertyInfo.IsBlockCodeValue()) return null;
+            if (PropertyInfo.PropertyType.IsBlockCodeValue()) return null;
             throw new BlockCodeSerializerException(
                 $"Data property {Type}:{PropertyInfo.Name} is not {nameof(IBlockCodeValue)}!");
         }

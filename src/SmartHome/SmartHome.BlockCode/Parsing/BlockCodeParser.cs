@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
+using SmartHome.BlockCode.Parsing.Extensions;
 
 namespace SmartHome.BlockCode.Parsing;
 
@@ -82,7 +83,7 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
     private static ValuePropertyInfo[] GetValueProperties(PropertyInfo[] pubProps)
     {
         return pubProps
-            .Where(x => x.IsBlockCodeValue())
+            .Where(x => x.PropertyType.IsBlockCodeValue())
             .Select(x => new ValuePropertyInfo(x))
             .ToArray();
     }
@@ -90,7 +91,7 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
     private static DataPropertyInfo[] GetDataProperties(PropertyInfo[] pubProps)
     {
         return pubProps
-            .Where(x => x.IsBlockCodeData())
+            .Where(x => x.PropertyType.IsBlockCodeData())
             .Select(x => new DataPropertyInfo(x))
             .ToArray();
     }

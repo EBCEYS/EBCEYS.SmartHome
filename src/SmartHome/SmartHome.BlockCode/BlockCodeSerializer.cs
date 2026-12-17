@@ -1,5 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Text;
 using JetBrains.Annotations;
+using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Parsing;
 using SmartHome.BlockCode.Types;
@@ -14,6 +17,19 @@ namespace SmartHome.BlockCode;
 public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlockCodeSerializer
 {
     private readonly BlockCodeSerializerOptions _opts = opts ?? new BlockCodeSerializerOptions();
+
+    #region MetaMethods
+
+    private void ThrowIfError(BlockCodeValidationResult[] validationResult)
+    {
+        if (validationResult is { Length: > 0 }
+            && validationResult.Any(x => (int)x.Criticality >= (int)_opts.MaxValidationCriticality))
+            throw new BlockCodeSerializerException(validationResult);
+    }
+
+    #endregion
+
+    #region Serialization
 
     /// <inheritdoc />
     public int Serialize(Stream target, Type type, object value)
@@ -34,26 +50,13 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
                dataProps.Sum(p => WriteDataProperty(sw, value, p));
     }
 
-    /// <inheritdoc />
-    public object Deserialize(Stream source, Type type)
-    {
-        throw new NotImplementedException();
-    }
-
-    private void ThrowIfError(BlockCodeValidationResult[] validationResult)
-    {
-        if (validationResult is { Length: > 0 }
-            && validationResult.Any(x => (int)x.Criticality >= (int)_opts.MaxValidationCriticality))
-            throw new BlockCodeSerializerException(validationResult);
-    }
-
     private int WriteDataProperty(StreamWriter target, object srcValue, DataPropertyInfo prop)
     {
         var dataPropValidationResult = _opts.Parser.ParseType(prop.Type, out _, out var valueProps);
         ThrowIfError(dataPropValidationResult);
 
         var header = GetDataPropString(srcValue, prop);
-        target.WriteBytes(header);
+        target.WriteBytes(header, _opts.Case);
 
         var value = prop.PropertyInfo.GetValue(srcValue);
         if (value is null) return header.Length;
@@ -91,7 +94,7 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
         sb.Append(BlockCodeCulture.LineSeparator);
         if (_opts.WriteIntended) sb.Append('\n');
 
-        var chars = FormatString(sb.ToString());
+        var chars = sb.ToString().FormatString(_opts.Case);
         return Encoding.ASCII.GetBytes(chars);
     }
 
@@ -105,8 +108,8 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
         sb.Append(BlockCodeCulture.LineSeparator);
         if (_opts.WriteIntended) sb.Append('\n');
 
-        var bytes = Encoding.ASCII.GetBytes(FormatString(sb.ToString()));
-        target.WriteBytes(bytes);
+        var bytes = Encoding.ASCII.GetBytes(sb.ToString());
+        target.WriteBytes(bytes, _opts.Case);
         return bytes.Length;
 
         string WriteValue()
@@ -123,28 +126,221 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
         }
     }
 
-    private string FormatString(string src)
+    #endregion
+
+    #region Deserialization
+
+    /// <inheritdoc />
+    public object? Deserialize(Stream source, Type type)
     {
-        switch (_opts.Case)
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(type);
+
+        var errs = _opts.Parser.ParseType(type, out var datas, out var vals);
+        ThrowIfError(errs);
+
+        source.Seek(0, SeekOrigin.Begin);
+        using var sr = new StreamReader(source, Encoding.ASCII, leaveOpen: true);
+
+        var parameters = new Dictionary<string, (object?, PropertyInfo)>();
+        var dataToParameters = new Dictionary<string, Dictionary<string, (object?, ValuePropertyInfo)>>();
+        var valsDict = vals.ToDictionary(x => x.Name);
+        var datasDict = datas.ToDictionary(x => x.Name);
+        (string Name, Dictionary<string, ValuePropertyInfo> Props)? currentData = null;
+        while (sr.ReadTillNewLine(_opts.Case) is { } line)
         {
-            default:
-            case EBlockCodeCase.Original:
-                return src;
-            case EBlockCodeCase.Lower:
-                return src.ToLowerInvariant();
-            case EBlockCodeCase.Upper:
-                return src.ToUpperInvariant();
+            if (currentData.HasValue)
+            {
+                if (line.TryFormatToValue(out var dataValName, out var dataValValue)
+                    && currentData.Value.Props.TryGetValue(dataValName, out var dataValProps))
+                {
+                    dataToParameters[currentData.Value.Name][dataValName] =
+                        (_opts.Converter.ConvertTo(dataValValue.Trim(), dataValProps), dataValProps);
+                    continue;
+                }
+            }
+            else
+            {
+                if (line.TryFormatToValue(out var name, out var value))
+                    if (valsDict.TryGetValue(name, out var info))
+                    {
+                        parameters[name] = (_opts.Converter.ConvertTo(value.Trim(), info), info.PropertyInfo);
+                        continue;
+                    }
+            }
+
+            if (line.TryFormatToData(out var dataName, out _) && datasDict.TryGetValue(dataName, out var data))
+            {
+                _opts.Parser.ParseType(data.Type, out _,
+                    out var valProps); // no need to check validation errors cause them were checked by parser earlier
+                currentData =
+                    new ValueTuple<string, Dictionary<string, ValuePropertyInfo>>(dataName,
+                        valProps.ToDictionary(x => x.Name));
+                dataToParameters[dataName] = new Dictionary<string, (object?, ValuePropertyInfo)>();
+            }
         }
+
+        if (dataToParameters.Count != 0)
+            foreach (var dataToCreate in dataToParameters)
+            {
+                var dataInfo = datasDict[dataToCreate.Key];
+                var ctor = dataInfo.Type
+                               .GetConstructors(BindingFlags.Public)
+                               .FirstOrDefault(c => c.GetCustomAttribute<BlockCodeConstructorAttribute>() == null)
+                           ?? dataInfo.Type.GetConstructor(dataToCreate.Value.Select(x => x.Value.Item2.Type)
+                               .ToArray());
+                var ctorParams = dataToCreate.Value.Select(x => x.Value.Item1).ToArray();
+                var instance = ctor != null
+                    ? ctor.Invoke(ctorParams)
+                    : CreateInstance(dataInfo.Type,
+                        dataToCreate.Value.ToDictionary(x => x.Key, x => (x.Value.Item1, x.Value.Item2.PropertyInfo)));
+                parameters[dataToCreate.Key] = (instance, dataInfo.PropertyInfo);
+            }
+
+        if (parameters.Count > 0)
+        {
+            var ctor = type.GetConstructors(BindingFlags.Public)
+                           .FirstOrDefault(c => c.GetCustomAttribute<BlockCodeConstructorAttribute>() == null)
+                       ?? type.GetConstructor(parameters.Values.Select(x => x.Item2.PropertyType).ToArray());
+            var ctorParams = parameters.Values.Select(x => x.Item1).ToArray();
+            return ctor != null
+                ? ctor.Invoke(ctorParams)
+                : CreateInstance(type, parameters);
+        }
+
+        return Activator.CreateInstance(type);
     }
+
+    private static object? CreateInstance(Type type,
+        Dictionary<string, (object?, PropertyInfo)> parameters)
+    {
+        var instance = Activator.CreateInstance(type);
+
+        foreach (var param in parameters) param.Value.Item2.SetValue(instance, param.Value.Item1);
+
+        return instance;
+    }
+
+    #endregion
 }
 
 file static class StreamWriterExtensions
 {
     extension(StreamWriter writer)
     {
-        public void WriteBytes(ReadOnlySpan<byte> src)
+        public void WriteBytes(ReadOnlySpan<byte> src, EBlockCodeCase @case)
         {
-            writer.Write(Encoding.ASCII.GetString(src));
+            writer.Write(Encoding.ASCII.GetString(src).FormatString(@case));
+        }
+    }
+
+    extension(StreamReader reader)
+    {
+        public string? ReadTillNewLine(EBlockCodeCase @case)
+        {
+            var sb = new StringBuilder();
+            var read = 0;
+            var buffer = new char[1];
+            var index = reader.Peek();
+            if (index == -1) return null;
+            do
+            {
+                var i = reader.Read(buffer, 0, 1);
+                if (i == 0) return sb.ToString().FormatString(@case);
+                read += i;
+                var symbol = buffer[0];
+                sb.Append(symbol);
+                if (symbol == BlockCodeCulture.LineSeparator) return sb.ToString().FormatString(@case);
+            } while (read < 256);
+
+            throw new BlockCodeSerializerException(
+                $"The value at index: {index} is greater then 256 symbols! Line: {sb}");
+        }
+    }
+
+    extension(string? line)
+    {
+        public bool TryFormatToValue([NotNullWhen(true)] out string? name, [NotNullWhen(true)] out string? value)
+        {
+            name = null;
+            value = null;
+            var trimmedLine = line?.Trim(' ', '\r', 'n');
+            if (string.IsNullOrWhiteSpace(trimmedLine) || !trimmedLine.EndsWith(BlockCodeCulture.LineSeparator) ||
+                trimmedLine.StartsWith('[')) return false;
+
+            var splited = trimmedLine.TrimEnd(BlockCodeCulture.LineSeparator).Split('=');
+
+            if (splited.Length != 2) return false;
+
+            var toName = splited[0].Trim();
+            var toValue = splited[1].Trim();
+            if (string.IsNullOrWhiteSpace(toName) || string.IsNullOrWhiteSpace(toValue)) return false;
+            name = toName;
+            value = toValue;
+            return true;
+        }
+
+        public bool TryFormatToData([NotNullWhen(true)] out string? name,
+            [NotNullWhen(true)] out IReadOnlyDictionary<char, char>? headers)
+        {
+            name = null;
+            headers = null;
+            var trimmedLine = line?.Trim(' ', '\r', '\n');
+            if (string.IsNullOrWhiteSpace(trimmedLine) || !trimmedLine.EndsWith(BlockCodeCulture.LineSeparator))
+                return false;
+
+            var outOfSeparator = trimmedLine.TrimEnd(BlockCodeCulture.LineSeparator);
+
+            if (outOfSeparator.Length == 0 || !(outOfSeparator.StartsWith('[') && outOfSeparator.EndsWith(']')))
+                return false;
+
+            var pure = outOfSeparator.Trim('[', ']');
+
+            var splited = pure.Split(' ');
+
+            switch (splited.Length)
+            {
+                case 0:
+                    return false;
+                case 1:
+                    name = splited[0];
+                    headers = new Dictionary<char, char>();
+                    return true;
+                default:
+                {
+                    name = splited[0];
+                    var rawHeaders = splited[1..];
+                    var toHeaders = new Dictionary<char, char>(rawHeaders.Length);
+                    foreach (var header in rawHeaders)
+                    {
+                        var vals = header.Split('=').Where(x => !string.IsNullOrWhiteSpace(x) && x.Length == 1)
+                            .ToArray();
+                        if (vals.Length != 2)
+                            throw new BlockCodeSerializerException(
+                                $"The headers in data '{name}' are incorrect! Value: {header}");
+                        toHeaders.Add(vals[0][0], vals[1][0]);
+                    }
+
+                    headers = toHeaders;
+                    return true;
+                }
+            }
+        }
+
+        public string FormatString(EBlockCodeCase @case)
+        {
+            ArgumentNullException.ThrowIfNull(line);
+
+            switch (@case)
+            {
+                default:
+                case EBlockCodeCase.Original:
+                    return line;
+                case EBlockCodeCase.Lower:
+                    return line.ToLowerInvariant();
+                case EBlockCodeCase.Upper:
+                    return line.ToUpperInvariant();
+            }
         }
     }
 }

@@ -34,7 +34,7 @@ public static class BlockCodeSerializationExtensions
         /// <param name="type">The type.</param>
         /// <param name="obj">The object to be serialized.</param>
         /// <returns>The ASCII bytes.</returns>
-        public byte[] SerializeAsBytes(Type type, object obj)
+        public byte[] SerializeToBytes(Type type, object obj)
         {
             using var ms = new MemoryStream();
 
@@ -48,9 +48,9 @@ public static class BlockCodeSerializationExtensions
         /// </summary>
         /// <param name="obj">The object to be serialized.</param>
         /// <returns>The ASCII bytes.</returns>
-        public byte[] SerializeAsBytes<T>([DisallowNull] T obj)
+        public byte[] SerializeToBytes<T>([DisallowNull] T obj)
         {
-            return serializer.SerializeAsBytes(typeof(T), obj);
+            return serializer.SerializeToBytes(typeof(T), obj);
         }
 
         /// <summary>
@@ -59,9 +59,9 @@ public static class BlockCodeSerializationExtensions
         /// <param name="type">The type.</param>
         /// <param name="obj">The object to be serialized.</param>
         /// <returns>The ASCII string.</returns>
-        public string SerializeAsString(Type type, object obj)
+        public string SerializeToString(Type type, object obj)
         {
-            return Encoding.ASCII.GetString(serializer.SerializeAsBytes(type, obj));
+            return Encoding.ASCII.GetString(serializer.SerializeToBytes(type, obj));
         }
 
         /// <summary>
@@ -69,9 +69,65 @@ public static class BlockCodeSerializationExtensions
         /// </summary>
         /// <param name="obj">The object to be serialized.</param>
         /// <returns>The ASCII string.</returns>
-        public string SerializeAsString<T>([DisallowNull] T obj)
+        public string SerializeToString<T>([DisallowNull] T obj)
         {
-            return Encoding.ASCII.GetString(serializer.SerializeAsBytes(obj));
+            return Encoding.ASCII.GetString(serializer.SerializeToBytes(obj));
+        }
+
+        /// <summary>
+        ///     Deserializes the <paramref name="source" /> to <typeparamref name="T" />.
+        /// </summary>
+        /// <param name="source">The source.</param>
+        /// <typeparam name="T">The expected result type.</typeparam>
+        /// <returns>The new instance of <typeparamref name="T" />.</returns>
+        public T? Deserialize<T>(Stream source)
+        {
+            return (T?)serializer.Deserialize(source, typeof(T));
+        }
+
+        /// <summary>
+        ///     Deserealizes the <paramref name="source" /> to a new instance of <paramref name="type" />.
+        /// </summary>
+        /// <param name="source">The source ASCII bytes.</param>
+        /// <param name="type">The type.</param>
+        /// <returns>The new instance of <paramref name="type" />.</returns>
+        public object? Deserialize(byte[] source, Type type)
+        {
+            using var ms = new MemoryStream(source);
+            return serializer.Deserialize(ms, type);
+        }
+
+        /// <summary>
+        ///     Deserializes the <paramref name="source" /> to <typeparamref name="T" />.
+        /// </summary>
+        /// <param name="source">The source.</param>
+        /// <typeparam name="T">The expected result type.</typeparam>
+        /// <returns>The new instance of <typeparamref name="T" />.</returns>
+        public T? Deserialize<T>(byte[] source)
+        {
+            return (T?)serializer.Deserialize(source, typeof(T));
+        }
+
+        /// <summary>
+        ///     Deserealizes the <paramref name="source" /> to a new instance of <paramref name="type" />.
+        /// </summary>
+        /// <param name="source">The source ASCII bytes.</param>
+        /// <param name="type">The type.</param>
+        /// <returns>The new instance of <paramref name="type" />.</returns>
+        public object? Deserialize(string source, Type type)
+        {
+            return serializer.Deserialize(Encoding.ASCII.GetBytes(source), type);
+        }
+
+        /// <summary>
+        ///     Deserializes the <paramref name="source" /> to <typeparamref name="T" />.
+        /// </summary>
+        /// <param name="source">The source.</param>
+        /// <typeparam name="T">The expected result type.</typeparam>
+        /// <returns>The new instance of <typeparamref name="T" />.</returns>
+        public T? Deserialize<T>(string source)
+        {
+            return serializer.Deserialize<T>(Encoding.ASCII.GetBytes(source));
         }
     }
 }

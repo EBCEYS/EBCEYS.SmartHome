@@ -43,7 +43,7 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     /// <inheritdoc />
     public bool Equals(BlockCodeString other)
     {
-        return _vals == other._vals;
+        return _vals.SequenceEqual(other._vals);
     }
 
     /// <inheritdoc />

@@ -56,7 +56,7 @@ public readonly struct BlockCodeBoolean : IBlockCodeValue, IEquatable<BlockCodeB
     /// <inheritdoc />
     public bool Equals(BlockCodeBoolean other)
     {
-        return _vals == other._vals;
+        return _vals.SequenceEqual(other._vals);
     }
 
     /// <inheritdoc />

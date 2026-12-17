@@ -1,4 +1,5 @@
-﻿using SmartHome.BlockCode.Attributes;
+﻿using AwesomeAssertions;
+using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Extensions;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Values;
@@ -25,10 +26,14 @@ public class BlockCodeSerializerTests : TestBase
         var src = new TestDto();
 
         // ACT:
-        var str = _serializer.SerializeAsString(src);
+        var str = _serializer.SerializeToString(src);
+        TestContext.WriteLine("Serialized:\n" + str);
+        var des = _serializer.Deserialize<TestDto>(str);
+        TestContext.WriteLine("Deserialized:\n" + _serializer.SerializeToString(des!));
 
         // ASSERT:
-        TestContext.WriteLine(str);
+        des.Should().NotBeNull();
+        des.Should().BeEquivalentTo(src);
     }
 
     public record TestDto

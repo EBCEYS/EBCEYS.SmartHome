@@ -7,7 +7,7 @@ namespace SmartHome.BlockCode.Attributes;
 /// </summary>
 /// <remarks>Indicates the property name for (de)serialization.</remarks>
 [PublicAPI]
-[AttributeUsage(AttributeTargets.Property)]
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
 public sealed class BlockCodePropertyNameAttribute : BlockCodeContentAttribute
 {
     /// <summary>

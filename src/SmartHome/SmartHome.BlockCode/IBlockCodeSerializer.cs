@@ -23,5 +23,5 @@ public interface IBlockCodeSerializer
     /// <param name="source">The source with data to be deserialized.</param>
     /// <param name="type">The expected deserialization object type.</param>
     /// <returns>The deserialized object.</returns>
-    object Deserialize(Stream source, Type type);
+    object? Deserialize(Stream source, Type type);
 }

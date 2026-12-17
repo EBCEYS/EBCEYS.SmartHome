@@ -1,15 +1,39 @@
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Types.Converters;
 
 namespace SmartHome.BlockCode;
 
 /// <summary>
 ///     The block-code serializer options.
 /// </summary>
-/// <param name="ParserOptions">The optional <see cref="IBlockCodeParser" /> options.</param>
 [PublicAPI]
-public sealed record BlockCodeSerializerOptions(BlockCodeParserOptions? ParserOptions = null)
+public sealed record BlockCodeSerializerOptions
 {
+    /// <summary>
+    ///     The block-code serializer options.
+    /// </summary>
+    /// <param name="parserOptions">The optional <see cref="IBlockCodeParser" /> options.</param>
+    /// <param name="converterOptions">The optional <see cref="IBlockCodeConverter" /> options.</param>
+    public BlockCodeSerializerOptions(BlockCodeParserOptions? parserOptions = null,
+        BlockCodeConverterOptions? converterOptions = null)
+    {
+        ParserOptions = parserOptions;
+        ConverterOptions = converterOptions;
+        Parser = new BlockCodeParser(ParserOptions ?? new BlockCodeParserOptions());
+        Converter = new BlockCodeConverter(ConverterOptions ?? new BlockCodeConverterOptions());
+    }
+
+    /// <summary>
+    ///     The optional <see cref="IBlockCodeParser" /> options.
+    /// </summary>
+    public BlockCodeParserOptions? ParserOptions { get; init; }
+
+    /// <summary>
+    ///     The optional <see cref="IBlockCodeConverter" /> options.
+    /// </summary>
+    public BlockCodeConverterOptions? ConverterOptions { get; init; }
+
     /// <summary>
     ///     The maximal validation criticality.
     /// </summary>
@@ -19,7 +43,12 @@ public sealed record BlockCodeSerializerOptions(BlockCodeParserOptions? ParserOp
     /// <summary>
     ///     The block code parser.
     /// </summary>
-    public IBlockCodeParser Parser { get; init; } = new BlockCodeParser(ParserOptions ?? new BlockCodeParserOptions());
+    public IBlockCodeParser Parser { get; init; }
+
+    /// <summary>
+    ///     The values' converter.
+    /// </summary>
+    public IBlockCodeConverter Converter { get; init; }
 
     /// <summary>
     ///     Indicates that serialized value should be written intended.
