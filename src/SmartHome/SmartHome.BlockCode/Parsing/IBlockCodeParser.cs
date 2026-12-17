@@ -1,4 +1,3 @@
-using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Values;
@@ -18,6 +17,6 @@ public interface IBlockCodeParser
     /// <param name="dataProperties">The array of <see cref="BlockCodeDataBlockBase" /> properties.</param>
     /// <param name="valueProperties">The array of <see cref="IBlockCodeValue" /> properties.</param>
     /// <returns>The collection of errors.</returns>
-    BlockCodeValidationResult[] ParseType(Type type, out PropertyInfo[] dataProperties,
-        out PropertyInfo[] valueProperties);
+    BlockCodeValidationResult[] ParseType(Type type, out DataPropertyInfo[] dataProperties,
+        out ValuePropertyInfo[] valueProperties);
 }

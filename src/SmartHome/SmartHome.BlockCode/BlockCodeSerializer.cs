@@ -1,7 +1,5 @@
-using System.Reflection;
 using System.Text;
 using JetBrains.Annotations;
-using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Parsing;
 using SmartHome.BlockCode.Types;
@@ -49,31 +47,27 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
             throw new BlockCodeSerializerException(validationResult);
     }
 
-    private int WriteDataProperty(StreamWriter target, object srcValue, PropertyInfo prop)
+    private int WriteDataProperty(StreamWriter target, object srcValue, DataPropertyInfo prop)
     {
-        var dataPropValidationResult = _opts.Parser.ParseType(prop.PropertyType, out _, out var valueProps);
+        var dataPropValidationResult = _opts.Parser.ParseType(prop.Type, out _, out var valueProps);
         ThrowIfError(dataPropValidationResult);
 
         var header = GetDataPropString(srcValue, prop);
         target.WriteBytes(header);
 
-        var value = prop.GetValue(srcValue);
+        var value = prop.PropertyInfo.GetValue(srcValue);
         if (value is null) return header.Length;
 
         return header.Length + valueProps.Sum(p => WriteValueProperty(target, value, p));
     }
 
-    private byte[] GetDataPropString(object value, PropertyInfo prop)
+    private byte[] GetDataPropString(object value, DataPropertyInfo prop)
     {
-        var val = prop.GetValue(value);
-        if (val is not BlockCodeDataBlockBase dataBlock)
-            throw new BlockCodeSerializerException(
-                $"Data property {prop.PropertyType}:{prop.Name} is not {nameof(BlockCodeDataBlockBase)}!");
-        var attrs = prop.GetCustomAttributes<BlockCodeContentAttribute>();
-        var name = GetPropName(prop, attrs);
+        var dataBlock = prop.GetBase(value);
+        if (dataBlock is null) return [];
         var sb = new StringBuilder();
         sb.Append('[');
-        sb.Append(name);
+        sb.Append(prop.Name);
         if (dataBlock.DataType is not null)
         {
             sb.Append(' ');
@@ -86,7 +80,7 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
             {
                 if (!char.IsAsciiLetterOrDigit(header.Key) || !char.IsLetterOrDigit(header.Value))
                     throw new BlockCodeSerializerException(
-                        $"Property {prop.PropertyType}:{prop.Name} have incorrect header [{header.Key}={header.Value}]!");
+                        $"Property {prop.Type}:{prop.Name} have incorrect header [{header.Key}={header.Value}]!");
                 sb.Append(' ');
                 sb.Append(header.Key);
                 sb.Append('=');
@@ -101,16 +95,11 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
         return Encoding.ASCII.GetBytes(chars);
     }
 
-    private int WriteValueProperty(StreamWriter target, object value, PropertyInfo prop)
+    private int WriteValueProperty(StreamWriter target, object value, ValuePropertyInfo prop)
     {
         var sb = new StringBuilder();
-        var attrs = prop.GetCustomAttributes<BlockCodeContentAttribute>();
-        var name = GetPropName(prop, attrs);
-        if (prop.GetValue(value) is not IBlockCodeValue val)
-            throw new BlockCodeSerializerException(
-                $"Property {prop.PropertyType}:{prop.Name} is not {nameof(IBlockCodeValue)}!");
 
-        sb.Append(name);
+        sb.Append(prop.Name);
         sb.Append('=');
         sb.Append(WriteValue());
         sb.Append(BlockCodeCulture.LineSeparator);
@@ -122,21 +111,16 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
 
         string WriteValue()
         {
-            var valueString = val.GetValue;
+            var valueBase = prop.GetBase(value);
+            var valueString = valueBase?.GetValue;
 
             // do not remove checking null block. The custom implementation of IBlockCodeValue could return null
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if (valueString is null) return BlockCodeCulture.Null;
-            if (val is BlockCodeString) valueString = $"\"{valueString}\"";
+            if (valueBase is BlockCodeString) valueString = $"\"{valueString}\"";
 
             return valueString;
         }
-    }
-
-    private static string GetPropName(PropertyInfo prop, IEnumerable<BlockCodeContentAttribute> attrs)
-    {
-        return (attrs.FirstOrDefault(x => x is BlockCodePropertyNameAttribute) as BlockCodePropertyNameAttribute)
-            ?.Name ?? prop.Name;
     }
 
     private string FormatString(string src)

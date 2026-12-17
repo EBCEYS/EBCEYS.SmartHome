@@ -39,11 +39,20 @@ public class BlockCodeSerializerTests : TestBase
 
         public BlockCodeBit Bit { get; set; } = 1;
 
+        public BlockCodeNumber? NumberNullable { get; set; } = 1;
+        public BlockCodeNumber? NumberNullableNull { get; set; } = null;
+
+        [BlockCodePropertyName("SNn")] public BlockCodeNumber? NumberNullableNullNamed { get; set; } = null;
+
+        [BlockCodePropertyName("SNnv")] public BlockCodeNumber? NumberNullableNamed { get; set; } = 1234;
+
         public BlockCodeString String { get; set; } = "some";
 
         public BlockCodeBoolean Boolean { get; set; } = new([true, false]);
 
         public TestDataDto TestData { get; set; } = new();
+        public TestDataDto? TestDataNullable { get; set; } = new();
+        public TestDataDto? TestDataNullableNull { get; set; } = null;
 
         [BlockCodePropertyName("TD")] public TestDataDto TestDataNamed { get; set; } = new();
     }
@@ -58,5 +67,7 @@ public class BlockCodeSerializerTests : TestBase
         };
 
         public BlockCodeNumber Number { get; set; } = 1;
+        public BlockCodeNumber? NumberNullable { get; set; } = 1;
+        public BlockCodeNumber? NumberNullableNull { get; set; } = null;
     }
 }

@@ -2,8 +2,6 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
-using SmartHome.BlockCode.Types;
-using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Parsing;
 
@@ -14,13 +12,14 @@ namespace SmartHome.BlockCode.Parsing;
 public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodeParser
 {
     private readonly
-        ConcurrentDictionary<Type, (BlockCodeValidationResult[] Validation, PropertyInfo[] DataProps, PropertyInfo[]
+        ConcurrentDictionary<Type, (BlockCodeValidationResult[] Validation, DataPropertyInfo[] DataProps,
+            ValuePropertyInfo[]
             ValueProps)>
         _cache = new();
 
     /// <inheritdoc />
-    public BlockCodeValidationResult[] ParseType(Type type, out PropertyInfo[] dataProperties,
-        out PropertyInfo[] valueProperties)
+    public BlockCodeValidationResult[] ParseType(Type type, out DataPropertyInfo[] dataProperties,
+        out ValuePropertyInfo[] valueProperties)
     {
         if (opts.UseCache && _cache.TryGetValue(type, out var cached))
         {
@@ -36,8 +35,8 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
         return val;
     }
 
-    private BlockCodeValidationResult[] Process(Type type, out PropertyInfo[] dataProperties,
-        out PropertyInfo[] valueProperties)
+    private BlockCodeValidationResult[] Process(Type type, out DataPropertyInfo[] dataProperties,
+        out ValuePropertyInfo[] valueProperties)
     {
         dataProperties = [];
         valueProperties = [];
@@ -72,25 +71,27 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
         return [];
     }
 
-    private void Cache(Type sourceType, BlockCodeValidationResult[] validationResults, PropertyInfo[] dataProps,
-        PropertyInfo[] valueProps)
+    private void Cache(Type sourceType, BlockCodeValidationResult[] validationResults, DataPropertyInfo[] dataProps,
+        ValuePropertyInfo[] valueProps)
     {
         if (opts.UseCache)
             _cache.AddOrUpdate(sourceType, (validationResults, dataProps, valueProps),
                 (_, _) => (validationResults, dataProps, valueProps));
     }
 
-    private static PropertyInfo[] GetValueProperties(PropertyInfo[] pubProps)
+    private static ValuePropertyInfo[] GetValueProperties(PropertyInfo[] pubProps)
     {
         return pubProps
-            .Where(x => x.PropertyType.GetInterface(nameof(IBlockCodeValue), false) != null)
+            .Where(x => x.IsBlockCodeValue())
+            .Select(x => new ValuePropertyInfo(x))
             .ToArray();
     }
 
-    private static PropertyInfo[] GetDataProperties(PropertyInfo[] pubProps)
+    private static DataPropertyInfo[] GetDataProperties(PropertyInfo[] pubProps)
     {
         return pubProps
-            .Where(x => x.PropertyType.IsSubclassOf(typeof(BlockCodeDataBlockBase)))
+            .Where(x => x.IsBlockCodeData())
+            .Select(x => new DataPropertyInfo(x))
             .ToArray();
     }
 
@@ -111,7 +112,7 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
                 yield return new BlockCodeValidationResult(
                     sourceType,
                     prop,
-                    $"Property contains data properties! {string.Join(Environment.NewLine, publicProperties.Select(x => $"{x.PropertyType} {x.Name}"))}",
+                    $"Property contains data properties! {string.Join(Environment.NewLine, publicProperties.Select(x => $"{x.Type} {x.Name}"))}",
                     EBlockCodeValidationCrit.Critical);
         }
     }
