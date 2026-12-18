@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -7,6 +7,7 @@
         <GenerateDocumentationFile>false</GenerateDocumentationFile>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
+        <_MSTestEnableParentProcessQuery>false</_MSTestEnableParentProcessQuery>
     </PropertyGroup>
 
     <ItemGroup>
@@ -16,11 +17,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="NUnit.Framework"/>
+        <Using Include="NUnit.Framework" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj"/>
+        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj" />
     </ItemGroup>
 
 </Project>
