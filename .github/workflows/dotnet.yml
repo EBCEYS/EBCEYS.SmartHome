@@ -1,0 +1,33 @@
+name: .NET
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore, build, and test solutions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' solutions < <(find . -type f \( -name '*.sln' -o -name '*.slnx' \) -not -path './.git/*' -print0)
+          if ((${#solutions[@]} == 0)); then
+            echo "No .sln or .slnx files found."
+            exit 1
+          fi
+          for solution in "${solutions[@]}"; do
+            echo "::group::${solution}"
+            dotnet restore "$solution"
+            dotnet build "$solution" --no-restore
+            dotnet test "$solution"
+            echo "::endgroup::"
+          done
