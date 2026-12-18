@@ -18,6 +18,11 @@ public sealed class BlockCodePropertyNameAttribute : BlockCodeContentAttribute
     public BlockCodePropertyNameAttribute(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (name.Any(s => !char.IsLetterOrDigit(s)))
+        {
+            throw new ArgumentException("The value must only contain letters and digits.", nameof(name));
+        }
+
         Name = name;
     }
 

@@ -206,6 +206,14 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
 
     private int WriteValueProperty(StreamWriter target, object value, ValuePropertyInfo prop)
     {
+        var valueBase = prop.GetBase(value);
+        var valueString = _opts.Converter.ConvertFrom(valueBase, prop);
+
+        if (string.IsNullOrWhiteSpace(valueString))
+        {
+            return 0;
+        }
+
         var sb = new StringBuilder();
 
         sb.Append(prop.Name);
@@ -223,19 +231,9 @@ public class BlockCodeSerializer(BlockCodeSerializerOptions? opts = null) : IBlo
 
         string WriteValue()
         {
-            var valueBase = prop.GetBase(value);
-            var valueString = valueBase?.GetValue;
-
-            // do not remove checking null block. The custom implementation of IBlockCodeValue could return null
-            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-            if (valueString is null)
-            {
-                return BlockCodeCulture.Null;
-            }
-
             if (valueBase is BlockCodeString)
             {
-                valueString = $"\"{valueString}\"";
+                valueString = $"\"{valueString.Replace(";", "\\;")}\"";
             }
 
             return valueString;

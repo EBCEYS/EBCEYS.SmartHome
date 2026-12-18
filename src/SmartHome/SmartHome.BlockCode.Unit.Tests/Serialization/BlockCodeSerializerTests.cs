@@ -1,9 +1,13 @@
 ﻿using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using AwesomeAssertions;
+using ICSharpCode.SharpZipLib.GZip;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Extensions;
 using SmartHome.BlockCode.Types;
+using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Unit.Tests.Serialization;
@@ -61,39 +65,71 @@ public class BlockCodeSerializerTests : TestBase
     public void SameObjectSerialization_Json_CheckResSize()
     {
         // ARRANGE:
+        var jsonSettings = new JsonSerializerOptions
+        {
+            WriteIndented = false,
+            IncludeFields = false,
+            IgnoreReadOnlyFields = true,
+            IgnoreReadOnlyProperties = false,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            Converters =
+            {
+                new BlockCodePropsConverter<BlockCodeBit>(),
+                new BlockCodePropsConverter<BlockCodeBoolean>(),
+                new BlockCodePropsConverter<BlockCodeNumber>(),
+                new BlockCodePropsConverter<BlockCodeString>()
+            }
+        };
         const int repeats = 100_000;
-        var storage = new LinkedList<string>();
+        const int chunkSize = 64;
         var src = CreateTestDto();
 
         // ACT:
         var jsonBytesUtf8 = JsonSerializer.SerializeToUtf8Bytes(src);
-        var jsonBytesAscii = BlockCodeCulture.Encoding.GetBytes(JsonSerializer.Serialize(src));
+        var jsonBytesAscii = BlockCodeCulture.Encoding.GetBytes(JsonSerializer.Serialize(src, jsonSettings));
         var blockCodeBytes = _serializerDefault.SerializeToBytes(src);
 
+        const int level = 6;
+        var gziped1 = GZipBytes(jsonBytesUtf8);
+        var gziped2 = GZipBytes(jsonBytesAscii);
+        var gziped3 = GZipBytes(blockCodeBytes);
+
+        _ = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8), 10).ToArray();
+        _ = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8, jsonSettings), 10).ToArray();
+        _ = CheckTime(() => _serializerDefault.SerializeToString(src), 10).ToArray();
+
+
         var jsonBytesTimes = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8), repeats).ToArray();
+        var jsonBytesSlimTimes =
+            CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8, jsonSettings), repeats).ToArray();
         var blockCodeTimes = CheckTime(() => _serializerDefault.SerializeToString(src), repeats).ToArray();
 
         // ASSERT:
-        TestContext.WriteLine($"Json utf-8: {jsonBytesUtf8.Length} bytes");
-        TestContext.WriteLine($"Json ascii: {jsonBytesAscii.Length} bytes");
-        TestContext.WriteLine($"BlockCode: {blockCodeBytes.Length} bytes");
+        TestContext.WriteLine(
+            $"Json default: {jsonBytesUtf8.Length} bytes (gziped({level}): {gziped1.Length})\n{Encoding.ASCII.GetString(jsonBytesUtf8)}\n");
+        TestContext.WriteLine(
+            $"Json slim: {jsonBytesAscii.Length} bytes (gziped({level}): {gziped2.Length})\n{Encoding.ASCII.GetString(jsonBytesAscii)}\n");
+        TestContext.WriteLine(
+            $"BlockCode: {blockCodeBytes.Length} bytes (gziped({level}): {gziped3.Length})\n{Encoding.ASCII.GetString(blockCodeBytes)}\n");
 
         WriteStats(jsonBytesTimes, "json");
+        WriteStats(jsonBytesSlimTimes, "json-slim");
         WriteStats(blockCodeTimes, "block-code");
-
-        storage.LongCount().Should().Be(repeats * 2);
 
         return;
 
-        IEnumerable<(TimeSpan, int)> CheckTime(Func<string> act, int repeates)
+        IEnumerable<(TimeSpan, int)> CheckTime(Action act, int repeates)
         {
-            foreach (var i in Enumerable.Range(0, repeates))
+            foreach (var iter in Enumerable.Range(0, repeates))
             {
                 var sw = Stopwatch.StartNew();
-                var res = act();
+                for (var i = 0; i < chunkSize; i++)
+                {
+                    act();
+                }
+
                 sw.Stop();
-                storage.AddLast(res);
-                yield return (sw.Elapsed, i);
+                yield return (sw.Elapsed, iter);
             }
         }
 
@@ -104,25 +140,32 @@ public class BlockCodeSerializerTests : TestBase
             var med = times.Sum(x => x.Item1.TotalMilliseconds) / times.Length;
             var median = times[times.Length / 2].Item1;
 
-            var numOfGreater = Convert.ToDouble(times.Count(x => x.Item1.TotalMilliseconds > med));
+            var numOfGreater = Convert.ToDouble(times.Count(x => x.Item1.TotalMilliseconds >= med));
             var numOfLess = Convert.ToDouble(times.Count(x => x.Item1.TotalMilliseconds < med));
-            var numOfEq = Convert.ToDouble(times.Count(x => Math.Abs(x.Item1.TotalMilliseconds - med) < 0.0001));
 
             TestContext.WriteLine();
             TestContext.WriteLine("------------------");
-            TestContext.WriteLine($"Results for {desc} with {times.Length} num of actions:");
+            TestContext.WriteLine($"Results for {desc} with {times.Length} num of actions (chunk size {chunkSize}):");
             TestContext.WriteLine($" * max - {max.Item1.TotalMilliseconds}ms on iteration #{max.Item2}");
             TestContext.WriteLine($" * min - {min.Item1.TotalMilliseconds}ms on iteration #{min.Item2}");
             TestContext.WriteLine($" * med - {med}ms");
             TestContext.WriteLine($" * median - {median.TotalMilliseconds}ms");
             TestContext.WriteLine(
-                $" * num of elements greater then med - {numOfGreater} ({numOfGreater / Convert.ToDouble(times.Length * 100.0)}%)");
+                $" * num of elements greater then med - {numOfGreater} ({numOfGreater / Convert.ToDouble(times.Length) * 100.0}%)");
             TestContext.WriteLine(
                 $" * num of elements lesser then med - {numOfLess} ({numOfLess / Convert.ToDouble(times.Length) * 100.0}%)");
-            TestContext.WriteLine(
-                $" * num of elements equal med - {numOfEq} ({numOfEq / Convert.ToDouble(times.Length) * 100.0}%)");
             TestContext.WriteLine("------------------");
             TestContext.WriteLine();
+        }
+
+        byte[] GZipBytes(byte[] source, int level = 6)
+        {
+            using var ms = new MemoryStream(source);
+            ms.Seek(0, SeekOrigin.Begin);
+            using var target = new MemoryStream();
+            GZip.Compress(ms, target, true, level: level);
+
+            return target.ToArray();
         }
     }
 
@@ -189,5 +232,27 @@ public class BlockCodeSerializerTests : TestBase
         public BlockCodeNumber Number { get; set; }
         public BlockCodeNumber? NumberNullable { get; set; }
         public BlockCodeNumber? NumberNullableNull { get; set; }
+    }
+
+    private sealed class BlockCodePropsConverter<TVal> : JsonConverter<TVal> where TVal : IBlockCodeValue
+    {
+        private static BlockCodeConverterOptions Converter { get; } = new();
+
+        public override TVal? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            var val = reader.GetString();
+            if (val == null)
+            {
+                return default;
+            }
+
+            return (TVal?)Converter.Converters[typeToConvert].Deserialize(val, null);
+        }
+
+        public override void Write(Utf8JsonWriter writer, TVal value, JsonSerializerOptions options)
+        {
+            var val = value.GetValue;
+            writer.WriteStringValue(val);
+        }
     }
 }

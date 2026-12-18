@@ -16,6 +16,19 @@ public class BlockCodeConverter(BlockCodeConverterOptions opts) : IBlockCodeConv
             : Convert(value, targetType);
     }
 
+    /// <inheritdoc />
+    public string? ConvertFrom(object? value, ValuePropertyInfo valueType)
+    {
+        if (value == null)
+        {
+            return null;
+        }
+
+        return opts.Converters.TryGetValue(valueType.Type, out var converter)
+            ? converter.Serialize(value, valueType)
+            : throw new BlockCodeSerializerException($"Not found converter for type {valueType.Type.FullName}");
+    }
+
     private object? Convert(string value, ValuePropertyInfo targetType)
     {
         return opts.Converters.TryGetValue(targetType.Type, out var converter)
