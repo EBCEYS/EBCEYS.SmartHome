@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Parsing;
 using SmartHome.BlockCode.Types.Converters;
+using SmartHome.BlockCode.Types.Initializer;
 
 namespace SmartHome.BlockCode;
 
@@ -39,6 +40,11 @@ public sealed record BlockCodeSerializerOptions
     /// </summary>
     /// <remarks>The exception will be thrown if validation errors with specified level will be caught.</remarks>
     public EBlockCodeValidationCrit MaxValidationCriticality { get; init; } = EBlockCodeValidationCrit.Normal;
+
+    /// <summary>
+    ///     The instance initializer. Will be used on deserializing.
+    /// </summary>
+    public IBlockCodeInstanceInitializer InstanceInitializer { get; init; } = new BlockCodeInstanceInitializer();
 
     /// <summary>
     ///     The block code parser.

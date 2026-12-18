@@ -56,7 +56,10 @@ public abstract class BlockCodeTypeConverter<TType> : BlockCodeTypeConverter
     /// <inheritdoc />
     public override string Serialize(object? value, ValuePropertyInfo propertyInfo)
     {
-        if (value is TType typedValue) return Serialize(typedValue, propertyInfo) ?? BlockCodeCulture.Null;
+        if (value is TType typedValue)
+        {
+            return Serialize(typedValue, propertyInfo) ?? BlockCodeCulture.Null;
+        }
 
         return Type.IsNullableBlockCodeValue()
             ? Serialize(default, propertyInfo) ?? BlockCodeCulture.Null

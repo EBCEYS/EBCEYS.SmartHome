@@ -64,7 +64,11 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is BlockCodeNumber other) return Equals(other);
+        if (obj is BlockCodeNumber other)
+        {
+            return Equals(other);
+        }
+
         return false;
     }
 

@@ -17,10 +17,17 @@ public static class BaseTypesParsingExtensions
     public static bool TryParseFlags<T>([NotNullWhen(true)] this int? value, out T result) where T : struct, Enum
     {
         result = default;
-        if (!value.HasValue) return false;
+        if (!value.HasValue)
+        {
+            return false;
+        }
+
         var allFlagsMask = Enum.GetValues<T>().Aggregate(0, (current, flag) => current | Convert.ToInt32(flag));
 
-        if ((value & ~allFlagsMask) != 0) return false;
+        if ((value & ~allFlagsMask) != 0)
+        {
+            return false;
+        }
 
         result = (T)Enum.ToObject(typeof(T), value);
         return true;

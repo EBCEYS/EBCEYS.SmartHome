@@ -19,7 +19,11 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
     /// <inheritdoc />
     public override BlockCodeNumber DeserializeVal(string line, ValuePropertyInfo propertyInfo)
     {
-        if (line == BlockCodeCulture.Null) return BlockCodeNumber.Default;
+        if (line == BlockCodeCulture.Null)
+        {
+            return BlockCodeNumber.Default;
+        }
+
         var nums = line.Split(BlockCodeCulture.ArraySeparator)
             .Select(x => x.Trim())
             .Select<string, float?>(x => x == BlockCodeCulture.Null ? null : float.Parse(x))
@@ -43,7 +47,11 @@ public sealed class BlockCodeNumberNullableConverter : BlockCodeTypeConverter<Bl
     /// <inheritdoc />
     public override BlockCodeNumber? DeserializeVal(string line, ValuePropertyInfo propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null) return null;
+        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
+        {
+            return null;
+        }
+
         return new BlockCodeNumberConverter().DeserializeVal(line, propertyInfo);
     }
 }

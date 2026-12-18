@@ -1,4 +1,6 @@
+using System.Reflection;
 using JetBrains.Annotations;
+using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Values;
 
@@ -46,6 +48,35 @@ public static class BlockCodeParsingExtensions
             return propInfo.IsSubclassOf(typeof(BlockCodeDataBlockBase))
                    || (Nullable.GetUnderlyingType(propInfo) == null
                        && propInfo.BaseType == typeof(BlockCodeDataBlockBase));
+        }
+
+        /// <summary>
+        ///     Gets the <see cref="BlockCodeDataBlockBase" /> base properties in specified type.
+        /// </summary>
+        /// <returns>The data and headers property.</returns>
+        /// <exception cref="InvalidOperationException">If received type is not <see cref="BlockCodeDataBlockBase" />.</exception>
+        public BlockCodeDataBlockBaseProperties GetMetaPropertiesFromBlockBase()
+        {
+            if (!(propInfo == typeof(BlockCodeDataBlockBase) || propInfo.IsSubclassOf(typeof(BlockCodeDataBlockBase))))
+            {
+                throw new InvalidOperationException(
+                    $"The {propInfo.FullName} is not {typeof(BlockCodeDataBlockBase).FullName}!");
+            }
+
+            var allProps = propInfo
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(prop =>
+                    prop is { CanRead: true, CanWrite: true } &&
+                    prop.DeclaringType != propInfo &&
+                    prop.DeclaringType is { IsClass: true, IsAbstract: true }
+                )
+                .Select(x => new { MetaAttr = x.GetCustomAttribute<BlockCodeDataBlockMetaData>(), Prop = x })
+                .Where(x => x.MetaAttr != null)
+                .ToDictionary(x => x.MetaAttr!.Type, x => x.Prop);
+
+            return new BlockCodeDataBlockBaseProperties(
+                allProps[EBlockCodeDataBlockType.DataProperty],
+                allProps[EBlockCodeDataBlockType.HeadersProperty]);
         }
     }
 }

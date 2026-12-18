@@ -19,7 +19,11 @@ public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
     /// <inheritdoc />
     public override BlockCodeBit DeserializeVal(string line, ValuePropertyInfo propertyInfo)
     {
-        if (line == BlockCodeCulture.Null) return BlockCodeBit.Default;
+        if (line == BlockCodeCulture.Null)
+        {
+            return BlockCodeBit.Default;
+        }
+
         return new BlockCodeBit(int.Parse(line));
     }
 }
@@ -39,7 +43,11 @@ public sealed class BlockCodeBitNullableConverter : BlockCodeTypeConverter<Block
     /// <inheritdoc />
     public override BlockCodeBit? DeserializeVal(string line, ValuePropertyInfo propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null) return null;
+        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
+        {
+            return null;
+        }
+
         return new BlockCodeBitConverter().DeserializeVal(line, propertyInfo);
     }
 }

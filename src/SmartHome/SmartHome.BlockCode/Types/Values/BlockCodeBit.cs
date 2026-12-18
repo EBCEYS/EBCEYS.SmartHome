@@ -16,8 +16,7 @@ public readonly struct BlockCodeBit : IBlockCodeValue, IEquatable<BlockCodeBit>
     ///     Initiates the new instance of <see cref="BlockCodeBit" />.
     /// </summary>
     public BlockCodeBit()
-    {
-    }
+    { }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="BlockCodeBit" />.
@@ -61,7 +60,11 @@ public readonly struct BlockCodeBit : IBlockCodeValue, IEquatable<BlockCodeBit>
     /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is BlockCodeBit other) return Equals(other);
+        if (obj is BlockCodeBit other)
+        {
+            return Equals(other);
+        }
+
         return false;
     }
 
