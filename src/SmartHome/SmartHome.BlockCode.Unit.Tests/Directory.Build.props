@@ -1,8 +1,0 @@
-<Project>
-    <PropertyGroup>
-        <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
-    </PropertyGroup>
-    <ItemGroup>
-        <PackageReference Include="NUnit3TestAdapter" Version="6.1.0"/>
-    </ItemGroup>
-</Project>
