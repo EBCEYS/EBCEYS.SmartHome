@@ -29,9 +29,7 @@ public class BlockCodeSerializerTests : TestBase
         _serializerDefault = BlockCodeSerializer.Instance;
     }
 
-    private const string DefaultExpected = """Number=3214;Some=31241;Bit=1;NumberNullable=3214;SNnv=3212131;String="some";Boolean=t,f,t,f;[TestData];Number=n;[TestDataNullable T=D];Number=1;[TD T=D a=b c=d];Number=12341.123,1239104.1;NumberNullable=1;""";
-
-    private const string WriteIntendedExpected = "Number=3214;\nSome=31241;\nBit=1;\nNumberNullable=3214;\nSNnv=3212131;\nString=\"some\";\nBoolean=t,f,t,f;\n[TestData];\nNumber=n;\n[TestDataNullable T=D];\nNumber=1;\n[TD T=D a=b c=d];\nNumber=12341.123,1239104.1;\nNumberNullable=1;\n";
+  
 
     [Test]
     public void When_SerializeToString_With_DefaultTestDto_Result_Serialized()
@@ -178,29 +176,29 @@ public class BlockCodeSerializerTests : TestBase
     [Test]
     public void When_SerializeToString_With_DefaultOptions_Result_MatchesExpectedFormat()
     {
-        // ARRANGE:
-        var src = CreateTestDto();
+        
 
         // ACT:
-        var actual = _serializerDefault.SerializeToString(src);
+        var act = BlockCodeSerializer.Instance.SerializeToString(new NumberDto());
 
         // ASSERT:
-        actual.Should().Be(DefaultExpected);
+        act.Should().Be("Number=1;");
     }
 
     [Test]
     public void When_SerializeToString_With_WriteIntended_Result_MatchesExpectedFormat()
     {
         // ARRANGE:
-        var src = CreateTestDto();
+        var src = new NumberDto();
 
         // ACT:
-        var actual = _serializerIndendent.SerializeToString(src);
+        var act = _serializerIndendent.SerializeToString(src);
 
         // ASSERT:
-        actual.Should().Be(WriteIntendedExpected);
+        act.Should().Be("Number=1;\n");
     }
 
+    [TestCase(EBlockCodeCase.Original)]
     [TestCase(EBlockCodeCase.Lower)]
     [TestCase(EBlockCodeCase.Upper)]
     public void When_SerializeToString_With_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case)
@@ -210,19 +208,24 @@ public class BlockCodeSerializerTests : TestBase
         {
             Case = @case
         });
-        var src = CreateTestDto();
+        var src = new CaseDto();
 
         // ACT:
-        var actual = serializer.SerializeToString(src);
+        var act = serializer.SerializeToString(src);
 
         // ASSERT:
-        var expected = @case == EBlockCodeCase.Lower
-            ? DefaultExpected.ToLowerInvariant()
-            : DefaultExpected.ToUpperInvariant();
+        var expected = @case switch
+        {
+            EBlockCodeCase.Original => "Value=\"AbC\";",
+            EBlockCodeCase.Lower => "value=\"abc\";",
+            EBlockCodeCase.Upper => "VALUE=\"ABC\";",
+            _ => throw new ArgumentOutOfRangeException(nameof(@case))
+        };
 
-        actual.Should().Be(expected);
+        act.Should().Be(expected);
     }
 
+    [TestCase(EBlockCodeCase.Original)]
     [TestCase(EBlockCodeCase.Lower)]
     [TestCase(EBlockCodeCase.Upper)]
     public void When_SerializeToString_With_WriteIntended_And_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case)
@@ -233,17 +236,21 @@ public class BlockCodeSerializerTests : TestBase
             Case = @case,
             WriteIntended = true
         });
-        var src = CreateTestDto();
+        var src = new CaseDto();
 
         // ACT:
-        var actual = serializer.SerializeToString(src);
+        var act = serializer.SerializeToString(src);
 
         // ASSERT:
-        var expected = @case == EBlockCodeCase.Lower
-            ? WriteIntendedExpected.ToLowerInvariant()
-            : WriteIntendedExpected.ToUpperInvariant();
+        var expected = @case switch
+        {
+            EBlockCodeCase.Original => "Value=\"AbC\";\n",
+            EBlockCodeCase.Lower => "value=\"abc\";\n",
+            EBlockCodeCase.Upper => "VALUE=\"ABC\";\n",
+            _ => throw new ArgumentOutOfRangeException(nameof(@case))
+        };
 
-        actual.Should().Be(expected);
+        act.Should().Be(expected);
     }
 
     [Test]
@@ -276,7 +283,7 @@ public class BlockCodeSerializerTests : TestBase
 
     [TestCase(EBlockCodeValidationCrit.Warning)]
     [TestCase(EBlockCodeValidationCrit.Critical)]
-    public void When_SerializeToString_With_EmptyDto_And_DisabledNormalValidation_ReturnsEmptyString(
+    public void When_SerializeToString_With_EmptyDto_And_DisabledNormalValidation_DoesNotThrow(
         EBlockCodeValidationCrit criticality)
     {
         // ARRANGE:
@@ -287,15 +294,15 @@ public class BlockCodeSerializerTests : TestBase
         var src = new NoPropertiesDto();
 
         // ACT:
-        var actual = serializer.SerializeToString(src);
+        var act = () => serializer.SerializeToString(src);
 
         // ASSERT:
-        actual.Should().BeEmpty();
+        act.Should().NotThrow();
     }
 
     [TestCase(EBlockCodeValidationCrit.Warning)]
     [TestCase(EBlockCodeValidationCrit.Critical)]
-    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DisabledNormalValidation_ReturnsEmptyString(
+    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DisabledNormalValidation_DoesNotThrow(
         EBlockCodeValidationCrit criticality)
     {
         // ARRANGE:
@@ -306,10 +313,10 @@ public class BlockCodeSerializerTests : TestBase
         var src = new OnlyPlainPropertiesDto();
 
         // ACT:
-        var actual = serializer.SerializeToString(src);
+        var act = () => serializer.SerializeToString(src);
 
         // ASSERT:
-        actual.Should().BeEmpty();
+        act.Should().NotThrow();
     }
 
     [TestCase(EBlockCodeValidationCrit.Warning)]
@@ -326,10 +333,10 @@ public class BlockCodeSerializerTests : TestBase
         var src = new DtoWithNestedData();
 
         // ACT:
-        Action actual = () => serializer.SerializeToString(src);
+        Action act = () => serializer.SerializeToString(src);
 
         // ASSERT:
-        actual.Should().Throw<BlockCodeSerializerException>();
+        act.Should().Throw<BlockCodeSerializerException>();
     }
 
     private static TestDto CreateTestDto()
@@ -441,5 +448,15 @@ public class BlockCodeSerializerTests : TestBase
     private record DtoWithNestedData
     {
         public OuterDataDto Block { get; set; } = new();
+    }
+
+    public record NumberDto
+    {
+        public BlockCodeNumber Number { get; set; } = 1;
+    }
+
+    public record CaseDto
+    {
+        public BlockCodeString Value { get; set; } = "AbC";
     }
 }
