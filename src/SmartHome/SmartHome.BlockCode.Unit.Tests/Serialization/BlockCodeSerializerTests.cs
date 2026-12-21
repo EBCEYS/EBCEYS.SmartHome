@@ -12,24 +12,25 @@ using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.Values;
 
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+
 namespace SmartHome.BlockCode.Unit.Tests.Serialization;
 
 public class BlockCodeSerializerTests : TestBase
 {
     private IBlockCodeSerializer _serializerDefault = null!;
-    private BlockCodeSerializer _serializerIndendent = null!;
+    private IBlockCodeSerializer _serializerIntended = null!;
 
     [SetUp]
     public void Setup()
     {
-        _serializerIndendent = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        _serializerIntended = new BlockCodeSerializer(new BlockCodeSerializerOptions
         {
             WriteIntended = true
         });
         _serializerDefault = BlockCodeSerializer.Instance;
     }
 
-  
 
     [Test]
     public void When_SerializeToString_With_DefaultTestDto_Result_Serialized()
@@ -38,10 +39,10 @@ public class BlockCodeSerializerTests : TestBase
         var src = CreateTestDto();
 
         // ACT:
-        var str = _serializerIndendent.SerializeToString(src);
+        var str = _serializerIntended.SerializeToString(src);
         TestContext.WriteLine("Serialized:\n" + str);
-        var des = _serializerIndendent.Deserialize<TestDto>(str);
-        TestContext.WriteLine("Deserialized:\n" + _serializerIndendent.SerializeToString(des!));
+        var des = _serializerIntended.Deserialize<TestDto>(str);
+        TestContext.WriteLine("Deserialized:\n" + _serializerIntended.SerializeToString(des!));
 
         // ASSERT:
         des.Should().NotBeNull();
@@ -66,6 +67,7 @@ public class BlockCodeSerializerTests : TestBase
     }
 
     [Test]
+    [Ignore("For manual runs only! Will be replaced to BenchmarkDotnet project later.")]
     public void SameObjectSerialization_Json_CheckResSize()
     {
         // ARRANGE:
@@ -161,7 +163,7 @@ public class BlockCodeSerializerTests : TestBase
             TestContext.WriteLine();
         }
 
-        byte[] GZipBytes(byte[] source, int level = 6)
+        byte[] GZipBytes(byte[] source)
         {
             using var ms = new MemoryStream(source);
             ms.Seek(0, SeekOrigin.Begin);
@@ -192,7 +194,7 @@ public class BlockCodeSerializerTests : TestBase
         var src = new NumberDto();
 
         // ACT:
-        var act = _serializerIndendent.SerializeToString(src);
+        var act = _serializerIntended.SerializeToString(src);
 
         // ASSERT:
         act.Should().Be("Number=1;\n");
@@ -310,7 +312,7 @@ public class BlockCodeSerializerTests : TestBase
     public void When_SerializeToString_With_DtoWithNestedData_And_AnyValidationCriticality_Throws(
         EBlockCodeValidationCrit criticality)
     {
-        // ARRANGE:
+        // ARRANGE:, int level = 6
         var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
         {
             MaxValidationCriticality = criticality
@@ -359,16 +361,22 @@ public class BlockCodeSerializerTests : TestBase
     {
         public BlockCodeNumber Number { get; set; }
 
-        [BlockCodePropertyName("Some")] public BlockCodeNumber NumberNamed { get; set; }
+        [BlockCodePropertyName("Some")]
+        [JsonPropertyName("Some")]
+        public BlockCodeNumber NumberNamed { get; set; }
 
         public BlockCodeBit Bit { get; set; }
 
         public BlockCodeNumber? NumberNullable { get; set; }
         public BlockCodeNumber? NumberNullableNull { get; set; }
 
-        [BlockCodePropertyName("SNn")] public BlockCodeNumber? NumberNullableNullNamed { get; set; }
+        [BlockCodePropertyName("SNn")]
+        [JsonPropertyName("SNn")]
+        public BlockCodeNumber? NumberNullableNullNamed { get; set; }
 
-        [BlockCodePropertyName("SNnv")] public BlockCodeNumber? NumberNullableNamed { get; set; }
+        [BlockCodePropertyName("SNnv")]
+        [JsonPropertyName("SNnv")]
+        public BlockCodeNumber? NumberNullableNamed { get; set; }
 
         public BlockCodeBoolean Boolean { get; set; }
 
@@ -376,7 +384,9 @@ public class BlockCodeSerializerTests : TestBase
         public TestDataDto? TestDataNullable { get; set; }
         public TestDataDto? TestDataNullableNull { get; set; }
 
-        [BlockCodePropertyName("TD")] public required TestDataDto TestDataNamed { get; set; }
+        [BlockCodePropertyName("TD")]
+        [JsonPropertyName("TD")]
+        public required TestDataDto TestDataNamed { get; set; }
     }
 
     public record TestDataDto : BlockCodeDataBlockBase
@@ -388,6 +398,7 @@ public class BlockCodeSerializerTests : TestBase
 
     private sealed class BlockCodePropsConverter<TVal> : JsonConverter<TVal> where TVal : IBlockCodeValue
     {
+        // ReSharper disable once StaticMemberInGenericType
         private static BlockCodeConverterOptions Converter { get; } = new();
 
         public override TVal? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -409,8 +420,7 @@ public class BlockCodeSerializerTests : TestBase
     }
 
     private class NoPropertiesDto
-    {
-    }
+    { }
 
     private class OnlyPlainPropertiesDto
     {
@@ -432,12 +442,12 @@ public class BlockCodeSerializerTests : TestBase
         public OuterDataDto Block { get; set; } = new();
     }
 
-    public record NumberDto
+    private record NumberDto
     {
         public BlockCodeNumber Number { get; set; } = 1;
     }
 
-    public record CaseDto
+    private record CaseDto
     {
         public BlockCodeNumber Value { get; set; } = 1;
     }

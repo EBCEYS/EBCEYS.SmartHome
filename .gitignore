@@ -1,5 +1,7 @@
 # BACKEND
 
+*.DotSettings.user
+
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

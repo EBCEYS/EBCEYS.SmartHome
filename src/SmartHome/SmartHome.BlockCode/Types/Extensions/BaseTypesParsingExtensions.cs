@@ -14,7 +14,7 @@ public static class BaseTypesParsingExtensions
     /// <param name="result">The result.</param>
     /// <typeparam name="T">The enum.</typeparam>
     /// <returns>true if parsed successfully; otherwise false.</returns>
-    public static bool TryParseFlags<T>([NotNullWhen(true)] this int? value, out T result) where T : struct, Enum
+    public static bool TryParseFlags<T>([NotNullWhen(true)] this ulong? value, out T result) where T : struct, Enum
     {
         result = default;
         if (!value.HasValue)
@@ -22,7 +22,8 @@ public static class BaseTypesParsingExtensions
             return false;
         }
 
-        var allFlagsMask = Enum.GetValues<T>().Aggregate(0, (current, flag) => current | Convert.ToInt32(flag));
+        var allFlagsMask = Enum.GetValues<T>()
+            .Aggregate<T, ulong>(0, (current, flag) => current | Convert.ToUInt64(flag));
 
         if ((value & ~allFlagsMask) != 0)
         {

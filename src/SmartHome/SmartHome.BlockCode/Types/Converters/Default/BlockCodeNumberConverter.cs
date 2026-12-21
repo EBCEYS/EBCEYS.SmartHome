@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Types.Converters.Exceptions;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Types.Converters.Default;
@@ -26,9 +27,24 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
 
         var nums = line.Split(BlockCodeCulture.ArraySeparator)
             .Select(x => x.Trim())
-            .Select<string, float?>(x => x == BlockCodeCulture.Null ? null : float.Parse(x, BlockCodeCulture.Instance))
+            .Select(Parse)
             .ToArray();
         return new BlockCodeNumber(nums);
+    }
+
+    private static float? Parse(string src)
+    {
+        if (float.TryParse(src, out var result))
+        {
+            return result;
+        }
+
+        if (src == BlockCodeCulture.Null)
+        {
+            return null;
+        }
+
+        throw new BlockCodeConverterException<BlockCodeBit>(src);
     }
 }
 
