@@ -12,13 +12,11 @@ public class BlockCodeException : System.Exception
     ///     Initiates the new instance of <see cref="BlockCodeException" />.
     /// </summary>
     public BlockCodeException()
-    {
-    }
+    { }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="BlockCodeException" />.
     /// </summary>
     public BlockCodeException(string? message, System.Exception? inner = null) : base(message, inner)
-    {
-    }
+    { }
 }

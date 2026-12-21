@@ -45,27 +45,34 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
         var pubProps = GetPublicProperties(type);
 
         if (pubProps.Length == 0)
+        {
             return
             [
                 new BlockCodeValidationResult(type, null,
                     $"The {type.FullName} has no public properties with setter and getter.",
                     EBlockCodeValidationCrit.Normal)
             ];
+        }
 
         var baseProps = GetValueProperties(pubProps);
 
         var dataProps = GetDataProperties(pubProps);
 
         if (baseProps.Length == 0 && dataProps.Length == 0)
+        {
             return
             [
                 new BlockCodeValidationResult(type, null, $"The {type.FullName} has no code-block properties.",
                     EBlockCodeValidationCrit.Normal)
             ];
+        }
 
         var checkDataResult = CheckDataProps(type, pubProps).ToArray();
 
-        if (checkDataResult.Length != 0) return checkDataResult;
+        if (checkDataResult.Length != 0)
+        {
+            return checkDataResult;
+        }
 
         valueProperties = baseProps;
         dataProperties = dataProps;
@@ -76,8 +83,10 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
         ValuePropertyInfo[] valueProps)
     {
         if (opts.UseCache)
+        {
             _cache.AddOrUpdate(sourceType, (validationResults, dataProps, valueProps),
                 (_, _) => (validationResults, dataProps, valueProps));
+        }
     }
 
     private static ValuePropertyInfo[] GetValueProperties(PropertyInfo[] pubProps)
@@ -98,10 +107,13 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
 
     private static PropertyInfo[] GetPublicProperties(Type type)
     {
-        return type.GetProperties
-                (BindingFlags.Instance | BindingFlags.Public | BindingFlags.SetProperty | BindingFlags.GetProperty)
-            .Where(x => x.GetCustomAttribute<BlockCodeIgnoreAttribute>() == null)
-            .ToArray();
+        var props = type.GetProperties
+                (BindingFlags.Instance | BindingFlags.Public)
+            .Where(x =>
+                x is { CanRead: true, CanWrite: true } &&
+                x.GetCustomAttribute<BlockCodeIgnoreAttribute>() == null);
+
+        return props.ToArray();
     }
 
     private IEnumerable<BlockCodeValidationResult> CheckDataProps(Type sourceType, PropertyInfo[] props)
@@ -110,11 +122,13 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
         {
             var publicProperties = GetDataProperties(GetPublicProperties(prop.PropertyType));
             if (publicProperties.Length != 0)
+            {
                 yield return new BlockCodeValidationResult(
                     sourceType,
                     prop,
                     $"Property contains data properties! {string.Join(Environment.NewLine, publicProperties.Select(x => $"{x.Type} {x.Name}"))}",
                     EBlockCodeValidationCrit.Critical);
+            }
         }
     }
 }

@@ -1,11 +1,4 @@
-# Протокол взаимодействия
-
-Описание:
-
- * Headers:
-    * Authorization - авториазция по апиключу
-    * Device - тип устройства (значение. см. таблицу 2)
- * Тело запроса читается без учета *'\r\n'*. Для разделения элементов используется ';'. То есть, запрос должен отправляться без переноса строк.
+# Протокол обмена между сервером и устройством:
 
 ### Headers:
 
@@ -15,50 +8,6 @@
 | :---: | :---: | :---: | :---: | 
 | Authorization | prefix-{GUID:N} | ApiKey | true |
 | Device | number | The device's type number | true |
-
-Таблица 1. Заголовки.
-    
----
-
-### Body:
-
----
-
-Dat T:
-|T (Type) | Description| Example |
-|:---: | :---: | :---: |
-| D | Device. Устройство. Использовать для передачи показаний с устройства | dat t=d |
-| B | Battery. Питание устройства | dat t=b |
-| C | Command. Данные по команде | dat t=c |
-
-Таблица 2. Типы данных.
-
----
-
-### Types:
-
- * float32 array:
-    * split values by *','* char
-    * example: *Val=123.45,123,45;*
-    * "Val=n" - no value (null)
-    * "Val=1234,n,12314" - нет данных со второго датчика
- * string:
-    * covers by *"*
-    * example: *Dsc="some string";*
-    * *Dsc=n* - no value (null)
- * boolean array:
-    * split values by *','* char
-    * example: *Bol=t,f,t,f;* => `bool Flag = [true, false, true, false];`
-    * "Bol=n" - no value (null)
- * bits:
-    * one unsigned value (uint32)
-    * example: *Bit=5;* => `101`
-    * "Bit=n" - no value (null)
-
-**Примечания:**
- * Val=n в Dat T=D - отказ прибора/отсутствие показаний.
-
-# Протокол обмена:
 
 
 ## Method: Send data

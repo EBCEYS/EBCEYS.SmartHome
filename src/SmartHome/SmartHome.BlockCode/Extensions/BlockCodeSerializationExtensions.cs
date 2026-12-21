@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 using JetBrains.Annotations;
+using SmartHome.BlockCode.Types;
 
 namespace SmartHome.BlockCode.Extensions;
 
@@ -61,7 +61,7 @@ public static class BlockCodeSerializationExtensions
         /// <returns>The ASCII string.</returns>
         public string SerializeToString(Type type, object obj)
         {
-            return Encoding.ASCII.GetString(serializer.SerializeToBytes(type, obj));
+            return BlockCodeCulture.Encoding.GetString(serializer.SerializeToBytes(type, obj));
         }
 
         /// <summary>
@@ -71,7 +71,7 @@ public static class BlockCodeSerializationExtensions
         /// <returns>The ASCII string.</returns>
         public string SerializeToString<T>([DisallowNull] T obj)
         {
-            return Encoding.ASCII.GetString(serializer.SerializeToBytes(obj));
+            return BlockCodeCulture.Encoding.GetString(serializer.SerializeToBytes(obj));
         }
 
         /// <summary>
@@ -116,7 +116,7 @@ public static class BlockCodeSerializationExtensions
         /// <returns>The new instance of <paramref name="type" />.</returns>
         public object? Deserialize(string source, Type type)
         {
-            return serializer.Deserialize(Encoding.ASCII.GetBytes(source), type);
+            return serializer.Deserialize(BlockCodeCulture.Encoding.GetBytes(source), type);
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ public static class BlockCodeSerializationExtensions
         /// <returns>The new instance of <typeparamref name="T" />.</returns>
         public T? Deserialize<T>(string source)
         {
-            return serializer.Deserialize<T>(Encoding.ASCII.GetBytes(source));
+            return serializer.Deserialize<T>(BlockCodeCulture.Encoding.GetBytes(source));
         }
     }
 }

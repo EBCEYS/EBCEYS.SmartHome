@@ -45,8 +45,11 @@ public readonly struct ValuePropertyInfo
     {
         ArgumentNullException.ThrowIfNull(prop);
         if (!prop.PropertyType.IsBlockCodeValue())
+        {
             throw new BlockCodeSerializerException(
                 $"Property {prop.PropertyType}:{prop.Name} is not {nameof(IBlockCodeValue)}");
+        }
+
         Attributes = prop.GetCustomAttributes<BlockCodeContentAttribute>().ToArray();
         Name = GetPropName(prop, Attributes);
         PropertyInfo = prop;
@@ -65,12 +68,19 @@ public readonly struct ValuePropertyInfo
     /// <exception cref="BlockCodeSerializerException">The property is not <see cref="IBlockCodeValue" />.</exception>
     public IBlockCodeValue? GetBase(object? srcValue)
     {
-        if (srcValue is null) return null;
+        if (srcValue is null)
+        {
+            return null;
+        }
 
         var value = PropertyInfo.GetValue(srcValue);
         if (value is not IBlockCodeValue dataBlock)
         {
-            if (PropertyInfo.PropertyType.IsBlockCodeValue()) return null;
+            if (PropertyInfo.PropertyType.IsBlockCodeValue())
+            {
+                return null;
+            }
+
             throw new BlockCodeSerializerException(
                 $"Data property {Type}:{PropertyInfo.Name} is not {nameof(IBlockCodeValue)}!");
         }

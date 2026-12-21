@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using JetBrains.Annotations;
 
 namespace SmartHome.BlockCode.Types;
@@ -29,6 +30,11 @@ public sealed class BlockCodeCulture : IFormatProvider
     /// </summary>
     public const char LineSeparator = ';';
 
+    /// <summary>
+    ///     The max line length.
+    /// </summary>
+    public const byte MaxLineLength = byte.MaxValue;
+
     private static readonly NumberFormatInfo FormatInfo = new()
     {
         CurrencyDecimalSeparator = ".",
@@ -43,17 +49,31 @@ public sealed class BlockCodeCulture : IFormatProvider
     };
 
     private BlockCodeCulture()
-    {
-    }
+    { }
 
     /// <summary>
     ///     Gets the new instance of <see cref="BlockCodeCulture" />.
     /// </summary>
     public static BlockCodeCulture Instance => new();
 
+    /// <summary>
+    ///     The default culture encoding.
+    /// </summary>
+    public static Encoding Encoding => Encoding.ASCII;
+
     /// <inheritdoc />
     public object? GetFormat(Type? formatType)
     {
         return FormatInfo.GetFormat(formatType);
+    }
+
+    /// <summary>
+    ///     Indicates that specified character is a DataType header key.
+    /// </summary>
+    /// <param name="s">The symbol.</param>
+    /// <returns>true if specified symbol is DataType header; otherwise false.</returns>
+    public static bool IsDataTypeKey(char? s)
+    {
+        return s is 't' or 'T';
     }
 }

@@ -19,7 +19,11 @@ public sealed record BlockCodeConverterOptions
     public BlockCodeConverterOptions(params BlockCodeTypeConverter[] converters)
     {
         var defaults = new Dictionary<Type, BlockCodeTypeConverter>(Defaults);
-        foreach (var newConverter in converters) defaults[newConverter.Type] = newConverter;
+        foreach (var newConverter in converters)
+        {
+            defaults[newConverter.Type] = newConverter;
+        }
+
         Converters = defaults.ToFrozenDictionary(x => x.Key, x => x.Value);
     }
 

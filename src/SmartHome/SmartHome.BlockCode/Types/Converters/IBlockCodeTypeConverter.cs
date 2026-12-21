@@ -22,7 +22,7 @@ public abstract class BlockCodeTypeConverter
     /// <param name="value">The source value.</param>
     /// <param name="propertyInfo">The property info.</param>
     /// <returns>The serialied string.</returns>
-    public abstract string Serialize(object? value, ValuePropertyInfo propertyInfo);
+    public abstract string Serialize(object? value, ValuePropertyInfo? propertyInfo);
 
     /// <summary>
     ///     Deserializes the <paramref name="line" /> to a new instance of <see cref="Type" />.
@@ -30,7 +30,7 @@ public abstract class BlockCodeTypeConverter
     /// <param name="line">The source line.</param>
     /// <param name="propertyInfo">The property info.</param>
     /// <returns>The new instance of <see cref="Type" /> or null.</returns>
-    public abstract object? Deserialize(string line, ValuePropertyInfo propertyInfo);
+    public abstract object? Deserialize(string line, ValuePropertyInfo? propertyInfo);
 }
 
 /// <summary>
@@ -51,12 +51,15 @@ public abstract class BlockCodeTypeConverter<TType> : BlockCodeTypeConverter
     /// <param name="value">The source value.</param>
     /// <param name="propertyInfo">The property info.</param>
     /// <returns>The serialied string.</returns>
-    public abstract string? Serialize(TType? value, ValuePropertyInfo propertyInfo);
+    public abstract string? Serialize(TType? value, ValuePropertyInfo? propertyInfo);
 
     /// <inheritdoc />
-    public override string Serialize(object? value, ValuePropertyInfo propertyInfo)
+    public override string Serialize(object? value, ValuePropertyInfo? propertyInfo)
     {
-        if (value is TType typedValue) return Serialize(typedValue, propertyInfo) ?? BlockCodeCulture.Null;
+        if (value is TType typedValue)
+        {
+            return Serialize(typedValue, propertyInfo) ?? BlockCodeCulture.Null;
+        }
 
         return Type.IsNullableBlockCodeValue()
             ? Serialize(default, propertyInfo) ?? BlockCodeCulture.Null
@@ -69,10 +72,10 @@ public abstract class BlockCodeTypeConverter<TType> : BlockCodeTypeConverter
     /// <param name="line">The source line.</param>
     /// <param name="propertyInfo">The property info.</param>
     /// <returns>The new instance of <typeparamref name="TType" />.</returns>
-    public abstract TType DeserializeVal(string line, ValuePropertyInfo propertyInfo);
+    public abstract TType DeserializeVal(string line, ValuePropertyInfo? propertyInfo);
 
     /// <inheritdoc />
-    public override object? Deserialize(string line, ValuePropertyInfo propertyInfo)
+    public override object? Deserialize(string line, ValuePropertyInfo? propertyInfo)
     {
         return DeserializeVal(line, propertyInfo);
     }

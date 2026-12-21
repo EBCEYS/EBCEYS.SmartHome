@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -10,16 +10,17 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Ebceys.Tests.Infrastructure" Version="1.0.58"/>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0"/>
+        <PackageReference Include="Ebceys.Tests.Infrastructure" Version="1.0.63"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0"/>
+        <PackageReference Include="NUnit3TestAdapter" Version="6.4.0"/>
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="NUnit.Framework"/>
+        <Using Include="NUnit.Framework" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj"/>
+        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj" />
     </ItemGroup>
 
 </Project>

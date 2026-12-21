@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 using JetBrains.Annotations;
 
 namespace SmartHome.BlockCode.Types.Values;
@@ -16,15 +15,14 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     ///     Initiates the new instance of <see cref="BlockCodeString" />.
     /// </summary>
     public BlockCodeString()
-    {
-    }
+    { }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="BlockCodeString" />.
     /// </summary>
     public BlockCodeString(string val)
     {
-        _vals = Encoding.ASCII.GetBytes(val);
+        _vals = BlockCodeCulture.Encoding.GetBytes(val);
     }
 
     /// <summary>
@@ -37,7 +35,7 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
 
     /// <inheritdoc />
     public string GetValue => _vals != null
-        ? Encoding.ASCII.GetString(_vals)
+        ? BlockCodeCulture.Encoding.GetString(_vals)
         : BlockCodeCulture.Null;
 
     /// <inheritdoc />
@@ -49,7 +47,11 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is BlockCodeString other) return Equals(other);
+        if (obj is BlockCodeString other)
+        {
+            return Equals(other);
+        }
+
         return false;
     }
 

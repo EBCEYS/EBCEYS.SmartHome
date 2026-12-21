@@ -11,16 +11,20 @@ namespace SmartHome.BlockCode.Types.Converters.Default;
 public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
 {
     /// <inheritdoc />
-    public override string? Serialize(BlockCodeBit value, ValuePropertyInfo propertyInfo)
+    public override string? Serialize(BlockCodeBit value, ValuePropertyInfo? propertyInfo)
     {
         return value.GetValue;
     }
 
     /// <inheritdoc />
-    public override BlockCodeBit DeserializeVal(string line, ValuePropertyInfo propertyInfo)
+    public override BlockCodeBit DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (line == BlockCodeCulture.Null) return BlockCodeBit.Default;
-        return new BlockCodeBit(int.Parse(line));
+        if (line == BlockCodeCulture.Null)
+        {
+            return BlockCodeBit.Default;
+        }
+
+        return new BlockCodeBit(int.Parse(line, BlockCodeCulture.Instance));
     }
 }
 
@@ -31,15 +35,19 @@ public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
 public sealed class BlockCodeBitNullableConverter : BlockCodeTypeConverter<BlockCodeBit?>
 {
     /// <inheritdoc />
-    public override string? Serialize(BlockCodeBit? value, ValuePropertyInfo propertyInfo)
+    public override string? Serialize(BlockCodeBit? value, ValuePropertyInfo? propertyInfo)
     {
         return value?.GetValue;
     }
 
     /// <inheritdoc />
-    public override BlockCodeBit? DeserializeVal(string line, ValuePropertyInfo propertyInfo)
+    public override BlockCodeBit? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null) return null;
+        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
+        {
+            return null;
+        }
+
         return new BlockCodeBitConverter().DeserializeVal(line, propertyInfo);
     }
 }
