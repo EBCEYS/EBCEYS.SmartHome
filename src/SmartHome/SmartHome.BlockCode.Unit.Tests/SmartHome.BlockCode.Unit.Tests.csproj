@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -16,11 +16,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="NUnit.Framework"/>
+        <Using Include="NUnit.Framework" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj"/>
+        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj" />
     </ItemGroup>
 
 </Project>

@@ -5,7 +5,9 @@ using System.Text.Json.Serialization;
 using AwesomeAssertions;
 using ICSharpCode.SharpZipLib.GZip;
 using SmartHome.BlockCode.Attributes;
+using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Extensions;
+using SmartHome.BlockCode.Parsing;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.Values;
@@ -26,6 +28,8 @@ public class BlockCodeSerializerTests : TestBase
         });
         _serializerDefault = BlockCodeSerializer.Instance;
     }
+
+  
 
     [Test]
     public void When_SerializeToString_With_DefaultTestDto_Result_Serialized()
@@ -76,8 +80,7 @@ public class BlockCodeSerializerTests : TestBase
             {
                 new BlockCodePropsConverter<BlockCodeBit>(),
                 new BlockCodePropsConverter<BlockCodeBoolean>(),
-                new BlockCodePropsConverter<BlockCodeNumber>(),
-                new BlockCodePropsConverter<BlockCodeString>()
+                new BlockCodePropsConverter<BlockCodeNumber>()
             }
         };
         const int repeats = 100_000;
@@ -169,6 +172,158 @@ public class BlockCodeSerializerTests : TestBase
         }
     }
 
+    [Test]
+    public void When_SerializeToString_With_DefaultOptions_Result_MatchesExpectedFormat()
+    {
+        // ARRANGE:
+        var dto = new NumberDto();
+
+        // ACT:
+        var res = _serializerDefault.SerializeToString(dto);
+
+        // ASSERT:
+        res.Should().Be("Number=1;");
+    }
+
+    [Test]
+    public void When_SerializeToString_With_WriteIntended_Result_MatchesExpectedFormat()
+    {
+        // ARRANGE:
+        var src = new NumberDto();
+
+        // ACT:
+        var act = _serializerIndendent.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Be("Number=1;\n");
+    }
+
+    [TestCase(EBlockCodeCase.Original, "Value=1;")]
+    [TestCase(EBlockCodeCase.Lower, "value=1;")]
+    [TestCase(EBlockCodeCase.Upper, "VALUE=1;")]
+    public void When_SerializeToString_With_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case, string expected)
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        {
+            Case = @case
+        });
+        var src = new CaseDto();
+
+        // ACT:
+        var act = serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Be(expected);
+    }
+
+    [TestCase(EBlockCodeCase.Original, "Value=1;\n")]
+    [TestCase(EBlockCodeCase.Lower, "value=1;\n")]
+    [TestCase(EBlockCodeCase.Upper, "VALUE=1;\n")]
+    public void When_SerializeToString_With_WriteIntended_And_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case,
+        string expected)
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        {
+            Case = @case,
+            WriteIntended = true
+        });
+        var src = new CaseDto();
+
+        // ACT:
+        var act = serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Be(expected);
+    }
+
+    [Test]
+    public void When_SerializeToString_With_EmptyDto_And_DefaultOptions_Throws()
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer();
+        var src = new NoPropertiesDto();
+
+        // ACT:
+        Action act = () => serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Throw<BlockCodeSerializerException>();
+    }
+
+    [Test]
+    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DefaultOptions_Throws()
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer();
+        var src = new OnlyPlainPropertiesDto();
+
+        // ACT:
+        Action act = () => serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Throw<BlockCodeSerializerException>();
+    }
+
+    [TestCase(EBlockCodeValidationCrit.Warning)]
+    [TestCase(EBlockCodeValidationCrit.Critical)]
+    public void When_SerializeToString_With_EmptyDto_And_DisabledNormalValidation_DoesNotThrow(
+        EBlockCodeValidationCrit criticality)
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        {
+            MaxValidationCriticality = criticality
+        });
+        var src = new NoPropertiesDto();
+
+        // ACT:
+        var act = () => serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().NotThrow();
+    }
+
+    [TestCase(EBlockCodeValidationCrit.Warning)]
+    [TestCase(EBlockCodeValidationCrit.Critical)]
+    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DisabledNormalValidation_DoesNotThrow(
+        EBlockCodeValidationCrit criticality)
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        {
+            MaxValidationCriticality = criticality
+        });
+        var src = new OnlyPlainPropertiesDto();
+
+        // ACT:
+        var act = () => serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().NotThrow();
+    }
+
+    [TestCase(EBlockCodeValidationCrit.Warning)]
+    [TestCase(EBlockCodeValidationCrit.Critical)]
+    [TestCase(EBlockCodeValidationCrit.Normal)]
+    public void When_SerializeToString_With_DtoWithNestedData_And_AnyValidationCriticality_Throws(
+        EBlockCodeValidationCrit criticality)
+    {
+        // ARRANGE:
+        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
+        {
+            MaxValidationCriticality = criticality
+        });
+        var src = new DtoWithNestedData();
+
+        // ACT:
+        Action act = () => serializer.SerializeToString(src);
+
+        // ASSERT:
+        act.Should().Throw<BlockCodeSerializerException>();
+    }
+
     private static TestDto CreateTestDto()
     {
         var src = new TestDto
@@ -189,7 +344,6 @@ public class BlockCodeSerializerTests : TestBase
             NumberNamed = 31241,
             NumberNullableNamed = 3212131,
             NumberNullableNullNamed = null,
-            String = "some",
             TestData = new TestDataDto(),
             TestDataNullable = new TestDataDto
             {
@@ -215,8 +369,6 @@ public class BlockCodeSerializerTests : TestBase
         [BlockCodePropertyName("SNn")] public BlockCodeNumber? NumberNullableNullNamed { get; set; }
 
         [BlockCodePropertyName("SNnv")] public BlockCodeNumber? NumberNullableNamed { get; set; }
-
-        public BlockCodeString String { get; set; }
 
         public BlockCodeBoolean Boolean { get; set; }
 
@@ -254,5 +406,39 @@ public class BlockCodeSerializerTests : TestBase
             var val = value.GetValue;
             writer.WriteStringValue(val);
         }
+    }
+
+    private class NoPropertiesDto
+    {
+    }
+
+    private class OnlyPlainPropertiesDto
+    {
+        public int Id { get; set; }
+    }
+
+    private record InnerDataDto : BlockCodeDataBlockBase
+    {
+        public BlockCodeNumber Number { get; set; }
+    }
+
+    private record OuterDataDto : BlockCodeDataBlockBase
+    {
+        public InnerDataDto Nested { get; set; } = new();
+    }
+
+    private record DtoWithNestedData
+    {
+        public OuterDataDto Block { get; set; } = new();
+    }
+
+    public record NumberDto
+    {
+        public BlockCodeNumber Number { get; set; } = 1;
+    }
+
+    public record CaseDto
+    {
+        public BlockCodeNumber Value { get; set; } = 1;
     }
 }
