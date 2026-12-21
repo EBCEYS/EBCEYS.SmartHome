@@ -11,7 +11,7 @@ namespace SmartHome.BlockCode.Types.Values;
 [DebuggerDisplay("{GetValue}")]
 public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNumber>
 {
-    private readonly float?[]? _vals;
+    private readonly double?[]? _vals;
 
     /// <summary>
     ///     Initiates the new instance of <see cref="BlockCodeNumber" />.
@@ -25,7 +25,7 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     ///     Initiates the new instance of <see cref="BlockCodeNumber" />.
     /// </summary>
     /// <param name="vals">The values.</param>
-    public BlockCodeNumber(float?[] vals)
+    public BlockCodeNumber(double?[] vals)
     {
         _vals = vals;
     }
@@ -34,16 +34,16 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     ///     Initiates the new instance of <see cref="BlockCodeNumber" />.
     /// </summary>
     /// <param name="vals">The values.</param>
-    public BlockCodeNumber(float[] vals)
+    public BlockCodeNumber(double[] vals)
     {
-        _vals = [.. vals.Select(x => (float?)x)];
+        _vals = [.. vals.Select(x => (double?)x)];
     }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="BlockCodeNumber" />.
     /// </summary>
     /// <param name="val">The value.</param>
-    public BlockCodeNumber(float val)
+    public BlockCodeNumber(double val)
     {
         _vals = [val];
     }
@@ -84,9 +84,9 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     public static BlockCodeNumber Default => new();
 
     /// <summary>
-    ///     Casts the <paramref name="obj" /> to <see cref="float" /> nullable array.
+    ///     Casts the <paramref name="obj" /> to <see cref="double" /> nullable array.
     /// </summary>
-    public static implicit operator float?[]?(BlockCodeNumber obj)
+    public static implicit operator double?[]?(BlockCodeNumber obj)
     {
         return obj._vals;
     }
@@ -94,7 +94,7 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     /// <summary>
     ///     Casts the <paramref name="val" /> to <see cref="BlockCodeNumber" />.
     /// </summary>
-    public static implicit operator BlockCodeNumber(float?[]? val)
+    public static implicit operator BlockCodeNumber(double?[]? val)
     {
         return val == null ? Default : new BlockCodeNumber(val);
     }
@@ -102,7 +102,7 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     /// <summary>
     ///     Casts the <paramref name="val" /> to <see cref="BlockCodeNumber" />.
     /// </summary>
-    public static implicit operator BlockCodeNumber(float? val)
+    public static implicit operator BlockCodeNumber(double? val)
     {
         return val == null ? Default : new BlockCodeNumber(val.Value);
     }

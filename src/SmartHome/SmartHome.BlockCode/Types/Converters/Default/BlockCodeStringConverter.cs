@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Types.Converters.Exceptions;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Types.Converters.Default;
@@ -19,12 +20,34 @@ public sealed class BlockCodeStringConverter : BlockCodeTypeConverter<BlockCodeS
     /// <inheritdoc />
     public override BlockCodeString DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (line == BlockCodeCulture.Null)
+        BlockCodeConverterException<BlockCodeString>.ThrowIfNullOrWhiteSpace(line);
+
+        var trimmed = line.Trim();
+
+        if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeString.Default;
         }
 
-        return new BlockCodeString(line.Trim('"').Replace("\\;", ";"));
+        return ConvertFromHexStringOrThrow(trimmed);
+    }
+
+    private static BlockCodeString ConvertFromHexStringOrThrow(string line)
+    {
+        var trimmed = line.Trim();
+        if (trimmed == string.Empty)
+        {
+            return new BlockCodeString([]);
+        }
+
+        try
+        {
+            return Convert.FromHexString(trimmed);
+        }
+        catch (FormatException)
+        {
+            throw new BlockCodeConverterException<BlockCodeString>(line);
+        }
     }
 }
 
@@ -34,6 +57,8 @@ public sealed class BlockCodeStringConverter : BlockCodeTypeConverter<BlockCodeS
 [PublicAPI]
 public sealed class BlockCodeStringNullableConverter : BlockCodeTypeConverter<BlockCodeString?>
 {
+    private readonly BlockCodeStringConverter _baseConverter = new();
+
     /// <inheritdoc />
     public override string? Serialize(BlockCodeString? value, ValuePropertyInfo? propertyInfo)
     {
@@ -43,11 +68,6 @@ public sealed class BlockCodeStringNullableConverter : BlockCodeTypeConverter<Bl
     /// <inheritdoc />
     public override BlockCodeString? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
-        {
-            return null;
-        }
-
-        return new BlockCodeStringConverter().DeserializeVal(line, propertyInfo);
+        return _baseConverter.DeserializeVal(line, propertyInfo);
     }
 }

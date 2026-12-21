@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Types.Converters.Exceptions;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Types.Converters.Default;
@@ -20,12 +21,14 @@ public sealed class BlockCodeBooleanConverter : BlockCodeTypeConverter<BlockCode
     /// <inheritdoc />
     public override BlockCodeBoolean DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (line == BlockCodeCulture.Null)
+        BlockCodeConverterException<BlockCodeBoolean>.ThrowIfNullOrWhiteSpace(line);
+        var trimmed = line.Trim();
+        if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeBoolean.Default;
         }
 
-        var bools = line.Split(BlockCodeCulture.ArraySeparator)
+        var bools = trimmed.Split(BlockCodeCulture.ArraySeparator)
             .Select(x => x.Trim()[0])
             .Select<char, bool?>(x =>
             {
@@ -50,6 +53,8 @@ public sealed class BlockCodeBooleanConverter : BlockCodeTypeConverter<BlockCode
 [PublicAPI]
 public sealed class BlockCodeBooleanNullableConverter : BlockCodeTypeConverter<BlockCodeBoolean?>
 {
+    private readonly BlockCodeBooleanConverter _baseConverter = new();
+
     /// <inheritdoc />
     public override string? Serialize(BlockCodeBoolean? value, ValuePropertyInfo? propertyInfo)
     {
@@ -59,11 +64,6 @@ public sealed class BlockCodeBooleanNullableConverter : BlockCodeTypeConverter<B
     /// <inheritdoc />
     public override BlockCodeBoolean? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
-        {
-            return null;
-        }
-
-        return new BlockCodeBooleanConverter().DeserializeVal(line, propertyInfo);
+        return _baseConverter.DeserializeVal(line, propertyInfo);
     }
 }

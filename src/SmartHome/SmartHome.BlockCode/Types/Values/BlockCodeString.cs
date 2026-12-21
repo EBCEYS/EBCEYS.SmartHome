@@ -35,7 +35,7 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
 
     /// <inheritdoc />
     public string GetValue => _vals != null
-        ? BlockCodeCulture.Encoding.GetString(_vals)
+        ? Convert.ToHexString(_vals)
         : BlockCodeCulture.Null;
 
     /// <inheritdoc />

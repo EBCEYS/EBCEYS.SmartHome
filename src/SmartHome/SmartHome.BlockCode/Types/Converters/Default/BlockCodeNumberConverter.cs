@@ -20,21 +20,23 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
     /// <inheritdoc />
     public override BlockCodeNumber DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (line == BlockCodeCulture.Null)
+        BlockCodeConverterException<BlockCodeNumber>.ThrowIfNullOrWhiteSpace(line);
+        var trimmed = line.Trim();
+        if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeNumber.Default;
         }
 
-        var nums = line.Split(BlockCodeCulture.ArraySeparator)
+        var nums = trimmed.Split(BlockCodeCulture.ArraySeparator)
             .Select(x => x.Trim())
             .Select(Parse)
             .ToArray();
         return new BlockCodeNumber(nums);
     }
 
-    private static float? Parse(string src)
+    private static double? Parse(string src)
     {
-        if (float.TryParse(src, out var result))
+        if (double.TryParse(src, out var result))
         {
             return result;
         }
@@ -54,6 +56,8 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
 [PublicAPI]
 public sealed class BlockCodeNumberNullableConverter : BlockCodeTypeConverter<BlockCodeNumber?>
 {
+    private readonly BlockCodeNumberConverter _baseConverter = new();
+
     /// <inheritdoc />
     public override string? Serialize(BlockCodeNumber? value, ValuePropertyInfo? propertyInfo)
     {
@@ -63,11 +67,6 @@ public sealed class BlockCodeNumberNullableConverter : BlockCodeTypeConverter<Bl
     /// <inheritdoc />
     public override BlockCodeNumber? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
-        {
-            return null;
-        }
-
-        return new BlockCodeNumberConverter().DeserializeVal(line, propertyInfo);
+        return _baseConverter.DeserializeVal(line, propertyInfo);
     }
 }
