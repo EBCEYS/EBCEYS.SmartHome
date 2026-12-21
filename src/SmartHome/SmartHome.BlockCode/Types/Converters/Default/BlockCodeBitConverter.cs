@@ -66,11 +66,6 @@ public sealed class BlockCodeBitNullableConverter : BlockCodeTypeConverter<Block
     /// <inheritdoc />
     public override BlockCodeBit? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        if (string.IsNullOrWhiteSpace(line) || line == BlockCodeCulture.Null)
-        {
-            return null;
-        }
-
         return new BlockCodeBitConverter().DeserializeVal(line, propertyInfo);
     }
 }
