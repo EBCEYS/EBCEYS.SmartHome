@@ -5,6 +5,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{EC363AF5-C37E-4CA1-A89D-155892C783BE}"
 	ProjectSection(SolutionItems) = preProject
 		Directory.Build.props = Directory.Build.props
+		..\..\LICENSE = ..\..\LICENSE
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode.Unit.Tests", "SmartHome.BlockCode.Unit.Tests\SmartHome.BlockCode.Unit.Tests.csproj", "{37A14C24-80C8-4F7F-99C7-9A623E77666F}"
