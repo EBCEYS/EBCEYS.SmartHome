@@ -1,0 +1,109 @@
+# robots.txt для репозитория EBCEYS.SmartHome
+# Этот файл запрещает доступ ИИ-краулерам и агентам в соответствии с
+# лицензией "THE BEER-WARE LICENSE" (AI-RESTRICTED VARIANT).
+# Традиционные поисковые системы (Googlebot, Bingbot и др.) разрешены.
+
+# ============================================================
+# ИИ-КРАУЛЕРЫ (ЗАБЛОКИРОВАНЫ)
+# ============================================================
+
+# --- OpenAI (ChatGPT) ---
+User-agent: GPTBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-AdsBot
+Disallow: /
+
+# --- Anthropic (Claude) ---
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+# --- Perplexity ---
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+# --- Common Crawl ---
+User-agent: CCBot
+Disallow: /
+
+# --- Google (только ИИ-обучение) ---
+# Google-Extended — это токен для отказа от обучения Gemini/Vertex AI.
+# Он не блокирует обычный поиск Googlebot.
+User-agent: Google-Extended
+Disallow: /
+
+# --- Apple (только ИИ-обучение) ---
+User-agent: Applebot-Extended
+Disallow: /
+
+# --- Meta ---
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+# --- Другие ИИ-краулеры ---
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+User-agent: TimpiBot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: Webzio-Extended
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+# ============================================================
+# ТРАДИЦИОННЫЕ ПОИСКОВЫЕ СИСТЕМЫ (РАЗРЕШЕНЫ)
+# ============================================================
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: YandexBot
+Allow: /
