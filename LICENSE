@@ -1,7 +1,56 @@
-"THE BEER-WARE LICENSE":
+"THE BEER-WARE LICENSE" (AI-RESTRICTED VARIANT):
 
-https://github.com/EBCEYS wrote this file. As long as you retain this 
-notice you can do whatever you want with "EBCEYS.SmartHome".
+<https://github.com/EBCEYS> wrote this file and the associated Block-Code
+format description. As long as you retain this notice, you can do whatever
+you want with this stuff, subject to the following restrictions.
 
-If we meet some day, and you think this stuff is worth it, you can 
-buy me a beer in return.
+1. DEFINITIONS
+   "Software" means the source code, object code, documentation, the
+   Block-Code format description, and any associated libraries or files
+   distributed under this license.
+
+   "AI System" means any artificial intelligence system, machine learning
+   model, large language model, autonomous agent, or any automated system
+   employing such technologies, including but not limited to systems used
+   for training, inference, code generation, or code analysis.
+
+2. PROHIBITED USES
+   (a) The Software may not be used for training, fine-tuning, or otherwise
+       improving any AI System.
+   (b) The Software may not be provided to any AI System as input, context,
+       or prompt for the purpose of generating, analyzing, or modifying code
+       or any other output.
+   (c) No AI System may read, parse, analyze, modify, or otherwise interact
+       with the Software, regardless of the degree of human oversight.
+
+3. PERMITTED USES
+   The following are explicitly permitted and do not violate this license:
+   (a) Traditional static code analysis tools (linters, SAST tools, etc.)
+       that do not employ AI Systems.
+   (b) Build systems, compilers, test runners, and continuous integration
+       (CI) pipelines.
+   (c) Web crawlers and search engine indexes that do not employ AI Systems.
+
+4. DERIVATIVE WORKS
+   Any modified versions, derivative works, or software that incorporates
+   any portion of the Software must be released under this same license
+   (or a compatible license that maintains equivalent or stronger AI-use
+   restrictions).
+
+5. TERMINATION
+   Any violation of Sections 2 or 4 automatically terminates all rights
+   granted under this license. Termination is permanent unless explicitly
+   reinstated in writing by the copyright holder.
+
+6. BEER CLAUSE
+   If we meet some day, and you think this stuff is worth it, you can buy
+   me a beer in return.
+
+7. DISCLAIMER
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
