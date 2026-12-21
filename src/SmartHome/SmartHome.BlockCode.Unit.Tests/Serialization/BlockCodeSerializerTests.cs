@@ -80,8 +80,7 @@ public class BlockCodeSerializerTests : TestBase
             {
                 new BlockCodePropsConverter<BlockCodeBit>(),
                 new BlockCodePropsConverter<BlockCodeBoolean>(),
-                new BlockCodePropsConverter<BlockCodeNumber>(),
-                new BlockCodePropsConverter<BlockCodeString>()
+                new BlockCodePropsConverter<BlockCodeNumber>()
             }
         };
         const int repeats = 100_000;
@@ -176,13 +175,8 @@ public class BlockCodeSerializerTests : TestBase
     [Test]
     public void When_SerializeToString_With_DefaultOptions_Result_MatchesExpectedFormat()
     {
-        
-
-        // ACT:
-        var act = BlockCodeSerializer.Instance.SerializeToString(new NumberDto());
-
         // ASSERT:
-        act.Should().Be("Number=1;");
+        _serializerDefault.SerializeToString(new NumberDto()).Should().Be("Number=1;");
     }
 
     [Test]
@@ -216,9 +210,9 @@ public class BlockCodeSerializerTests : TestBase
         // ASSERT:
         var expected = @case switch
         {
-            EBlockCodeCase.Original => "Value=\"AbC\";",
-            EBlockCodeCase.Lower => "value=\"abc\";",
-            EBlockCodeCase.Upper => "VALUE=\"ABC\";",
+            EBlockCodeCase.Original => "Value=1;",
+            EBlockCodeCase.Lower => "value=1;",
+            EBlockCodeCase.Upper => "VALUE=1;",
             _ => throw new ArgumentOutOfRangeException(nameof(@case))
         };
 
@@ -244,9 +238,9 @@ public class BlockCodeSerializerTests : TestBase
         // ASSERT:
         var expected = @case switch
         {
-            EBlockCodeCase.Original => "Value=\"AbC\";\n",
-            EBlockCodeCase.Lower => "value=\"abc\";\n",
-            EBlockCodeCase.Upper => "VALUE=\"ABC\";\n",
+            EBlockCodeCase.Original => "Value=1;\n",
+            EBlockCodeCase.Lower => "value=1;\n",
+            EBlockCodeCase.Upper => "VALUE=1;\n",
             _ => throw new ArgumentOutOfRangeException(nameof(@case))
         };
 
@@ -359,7 +353,6 @@ public class BlockCodeSerializerTests : TestBase
             NumberNamed = 31241,
             NumberNullableNamed = 3212131,
             NumberNullableNullNamed = null,
-            String = "some",
             TestData = new TestDataDto(),
             TestDataNullable = new TestDataDto
             {
@@ -385,8 +378,6 @@ public class BlockCodeSerializerTests : TestBase
         [BlockCodePropertyName("SNn")] public BlockCodeNumber? NumberNullableNullNamed { get; set; }
 
         [BlockCodePropertyName("SNnv")] public BlockCodeNumber? NumberNullableNamed { get; set; }
-
-        public BlockCodeString String { get; set; }
 
         public BlockCodeBoolean Boolean { get; set; }
 
@@ -457,6 +448,6 @@ public class BlockCodeSerializerTests : TestBase
 
     public record CaseDto
     {
-        public BlockCodeString Value { get; set; } = "AbC";
+        public BlockCodeNumber Value { get; set; } = 1;
     }
 }

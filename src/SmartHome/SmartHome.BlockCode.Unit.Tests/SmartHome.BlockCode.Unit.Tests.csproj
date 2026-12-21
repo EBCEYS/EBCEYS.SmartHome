@@ -7,7 +7,6 @@
         <GenerateDocumentationFile>false</GenerateDocumentationFile>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
-        <_MSTestEnableParentProcessQuery>false</_MSTestEnableParentProcessQuery>
     </PropertyGroup>
 
     <ItemGroup>
