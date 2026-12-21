@@ -175,8 +175,14 @@ public class BlockCodeSerializerTests : TestBase
     [Test]
     public void When_SerializeToString_With_DefaultOptions_Result_MatchesExpectedFormat()
     {
+        // ARRANGE:
+        var dto = new NumberDto();
+
+        // ACT:
+        var res = _serializerDefault.SerializeToString(dto);
+
         // ASSERT:
-        _serializerDefault.SerializeToString(new NumberDto()).Should().Be("Number=1;");
+        res.Should().Be("Number=1;");
     }
 
     [Test]
@@ -192,10 +198,10 @@ public class BlockCodeSerializerTests : TestBase
         act.Should().Be("Number=1;\n");
     }
 
-    [TestCase(EBlockCodeCase.Original)]
-    [TestCase(EBlockCodeCase.Lower)]
-    [TestCase(EBlockCodeCase.Upper)]
-    public void When_SerializeToString_With_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case)
+    [TestCase(EBlockCodeCase.Original, "Value=1;")]
+    [TestCase(EBlockCodeCase.Lower, "value=1;")]
+    [TestCase(EBlockCodeCase.Upper, "VALUE=1;")]
+    public void When_SerializeToString_With_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case, string expected)
     {
         // ARRANGE:
         var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
@@ -208,21 +214,14 @@ public class BlockCodeSerializerTests : TestBase
         var act = serializer.SerializeToString(src);
 
         // ASSERT:
-        var expected = @case switch
-        {
-            EBlockCodeCase.Original => "Value=1;",
-            EBlockCodeCase.Lower => "value=1;",
-            EBlockCodeCase.Upper => "VALUE=1;",
-            _ => throw new ArgumentOutOfRangeException(nameof(@case))
-        };
-
         act.Should().Be(expected);
     }
 
-    [TestCase(EBlockCodeCase.Original)]
-    [TestCase(EBlockCodeCase.Lower)]
-    [TestCase(EBlockCodeCase.Upper)]
-    public void When_SerializeToString_With_WriteIntended_And_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case)
+    [TestCase(EBlockCodeCase.Original, "Value=1;\n")]
+    [TestCase(EBlockCodeCase.Lower, "value=1;\n")]
+    [TestCase(EBlockCodeCase.Upper, "VALUE=1;\n")]
+    public void When_SerializeToString_With_WriteIntended_And_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case,
+        string expected)
     {
         // ARRANGE:
         var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
@@ -236,14 +235,6 @@ public class BlockCodeSerializerTests : TestBase
         var act = serializer.SerializeToString(src);
 
         // ASSERT:
-        var expected = @case switch
-        {
-            EBlockCodeCase.Original => "Value=1;\n",
-            EBlockCodeCase.Lower => "value=1;\n",
-            EBlockCodeCase.Upper => "VALUE=1;\n",
-            _ => throw new ArgumentOutOfRangeException(nameof(@case))
-        };
-
         act.Should().Be(expected);
     }
 
