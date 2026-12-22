@@ -98,4 +98,6 @@ public class BlockCodeBitConverterTests
                 $"To convert: '{val}';, Expected: {val.GetValue}");
         }
     }
+    
+    
 }
