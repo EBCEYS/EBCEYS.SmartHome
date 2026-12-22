@@ -3,7 +3,7 @@ using System.Text;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Types;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.ParsingFactories;
 
 internal class DataBlockFactory(BlockCodeSerializerOptions opts)
 {
