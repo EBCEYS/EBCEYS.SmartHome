@@ -29,10 +29,9 @@ public sealed class BlockCodeInstanceInitializer : IBlockCodeInstanceInitializer
             ? ctor.Invoke(parameters.Select(x => x.Value).ToArray())
             : CreateConstructorlessInstance(type, parameters);
 
-        if (parameters.TryGetPropertyValue(prop.Data, out var data)
-            && parameters.TryGetPropertyValue(prop.Headers, out var headers))
+        if (parameters.TryGetPropertyValue(prop.Headers, out var headers))
         {
-            prop.SetValues(data.Value.Value, headers.Value.Value, instance);
+            prop.SetValues(headers.Value.Value, instance);
         }
 
         return (BlockCodeDataBlockBase?)instance;

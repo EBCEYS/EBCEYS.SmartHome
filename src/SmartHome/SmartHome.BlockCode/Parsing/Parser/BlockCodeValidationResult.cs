@@ -1,7 +1,7 @@
 using System.Reflection;
 using JetBrains.Annotations;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.Parser;
 
 /// <summary>
 ///     The block code validation result.
