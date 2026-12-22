@@ -18,7 +18,7 @@ internal class ValueBlockFactory(BlockCodeSerializerOptions opts)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        using var ms = new MemoryStream();
+        using var ms = new MemoryStream(BlockCodeCulture.MaxLineLength);
         var nameBytes = Encoding.GetBytes(FormatStringBefore(name));
         ms.Write(nameBytes);
         ms.WriteByte(EqualByte);
@@ -50,7 +50,7 @@ internal class ValueBlockFactory(BlockCodeSerializerOptions opts)
     {
         var trimmed = bytes.Trim([BlockCodeCulture.NewLineB, LineSeparator]);
 
-        using var buffer = new ValueBlockBuilder();
+        using var buffer = new ValueBlockBuilder(trimmed.Length);
         foreach (var b in trimmed)
         {
             if (b is StartDb or EndDb)
@@ -93,10 +93,10 @@ internal class ValueBlockFactory(BlockCodeSerializerOptions opts)
         };
     }
 
-    private class ValueBlockBuilder : IDisposable
+    private class ValueBlockBuilder(int maxLength) : IDisposable
     {
-        private readonly MemoryStream _name = new();
-        private readonly MemoryStream _value = new();
+        private readonly MemoryStream _name = new(maxLength);
+        private readonly MemoryStream _value = new(maxLength);
         public EMode Mode { get; private set; } = EMode.Name;
 
         public void Dispose()

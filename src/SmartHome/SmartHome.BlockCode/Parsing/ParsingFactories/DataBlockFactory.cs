@@ -19,7 +19,7 @@ internal class DataBlockFactory(BlockCodeSerializerOptions opts)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        using var ms = new MemoryStream();
+        using var ms = new MemoryStream(BlockCodeCulture.MaxLineLength);
         ms.WriteByte(StartBlockB);
         var nameBytes = Encoding.GetBytes(FormatStringBefore(name));
         ms.Write(nameBytes);
@@ -63,7 +63,7 @@ internal class DataBlockFactory(BlockCodeSerializerOptions opts)
     {
         var trimmed = bytes.Trim([SpaceB, LineSeparator, BlockCodeCulture.NewLineB]);
 
-        using var builder = new DataBlockBuilder();
+        using var builder = new DataBlockBuilder(trimmed.Length);
         for (var i = 0; i < trimmed.Length; i++)
         {
             var b = trimmed[i];
@@ -125,10 +125,10 @@ internal class DataBlockFactory(BlockCodeSerializerOptions opts)
         };
     }
 
-    private class DataBlockBuilder : IDisposable
+    private class DataBlockBuilder(int maxLength) : IDisposable
     {
-        private readonly MemoryStream _headers = new();
-        private readonly MemoryStream _name = new();
+        private readonly MemoryStream _headers = new(maxLength);
+        private readonly MemoryStream _name = new(maxLength);
         public EMode Mode { get; private set; } = EMode.Name;
 
         public void Dispose()
