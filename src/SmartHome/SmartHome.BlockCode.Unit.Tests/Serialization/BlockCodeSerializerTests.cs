@@ -67,7 +67,7 @@ public class BlockCodeSerializerTests : TestBase
     }
 
     [Test]
-    [Ignore("For manual runs only! Will be replaced to BenchmarkDotnet project later.")]
+    //[Ignore("For manual runs only! Will be replaced to BenchmarkDotnet project later.")]
     public void SameObjectSerialization_Json_CheckResSize()
     {
         // ARRANGE:

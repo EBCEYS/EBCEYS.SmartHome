@@ -41,8 +41,8 @@ public sealed record BlockCodeConverterOptions
         [typeof(BlockCodeNumber)] = new BlockCodeNumberConverter(),
         [typeof(BlockCodeNumber?)] = new BlockCodeNumberNullableConverter(),
 
-        [typeof(BlockCodeString)] = new BlockCodeStringConverter(),
-        [typeof(BlockCodeString?)] = new BlockCodeStringNullableConverter()
+        [typeof(BlockCodeBytes)] = new BlockCodeBytesConverter(),
+        [typeof(BlockCodeBytes?)] = new BlockCodeBytesNullableConverter()
     };
 
     /// <summary>
