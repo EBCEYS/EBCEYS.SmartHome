@@ -20,9 +20,15 @@ public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
     /// <inheritdoc />
     public override BlockCodeBit DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        BlockCodeConverterException<BlockCodeBit>.ThrowIfNullOrWhiteSpace(line);
+        BlockCodeConverterException<BlockCodeBit>.ThrowIfNull(line);
 
         var trimmed = line.Trim();
+
+        if (trimmed == string.Empty)
+        {
+            return new BlockCodeBit([]);
+        }
+
         if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeBit.Default;

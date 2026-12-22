@@ -20,9 +20,14 @@ public sealed class BlockCodeBytesConverter : BlockCodeTypeConverter<BlockCodeBy
     /// <inheritdoc />
     public override BlockCodeBytes DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        BlockCodeConverterException<BlockCodeBytes>.ThrowIfNullOrWhiteSpace(line);
+        BlockCodeConverterException<BlockCodeBytes>.ThrowIfNull(line);
 
         var trimmed = line.Trim();
+
+        if (trimmed == string.Empty)
+        {
+            return new BlockCodeBytes([]);
+        }
 
         if (trimmed == BlockCodeCulture.Null)
         {

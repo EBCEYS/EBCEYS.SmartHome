@@ -21,8 +21,14 @@ public sealed class BlockCodeBooleanConverter : BlockCodeTypeConverter<BlockCode
     /// <inheritdoc />
     public override BlockCodeBoolean DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        BlockCodeConverterException<BlockCodeBoolean>.ThrowIfNullOrWhiteSpace(line);
+        BlockCodeConverterException<BlockCodeBoolean>.ThrowIfNull(line);
         var trimmed = line.Trim();
+
+        if (trimmed == string.Empty)
+        {
+            return new BlockCodeBoolean(Array.Empty<bool>());
+        }
+
         if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeBoolean.Default;

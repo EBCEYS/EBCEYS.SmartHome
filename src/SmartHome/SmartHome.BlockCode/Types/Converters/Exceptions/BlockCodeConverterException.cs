@@ -26,4 +26,17 @@ public class BlockCodeConverterException<T>(string? line)
             throw new BlockCodeConverterException<T>(src ?? "NULL");
         }
     }
+
+    /// <summary>
+    ///     Throws the <see cref="BlockCodeConverterException{T}" /> if <paramref name="src" /> is null.
+    /// </summary>
+    /// <param name="src">The source string.</param>
+    /// <exception cref="BlockCodeConverterException{T}"></exception>
+    public static void ThrowIfNull(string? src)
+    {
+        if (src is null)
+        {
+            throw new BlockCodeConverterException<T>("NULL");
+        }
+    }
 }
