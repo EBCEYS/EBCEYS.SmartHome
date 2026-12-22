@@ -20,14 +20,21 @@ public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
     /// <inheritdoc />
     public override BlockCodeBit DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        BlockCodeConverterException<BlockCodeBit>.ThrowIfNullOrWhiteSpace(line);
+        BlockCodeConverterException<BlockCodeBit>.ThrowIfNull(line);
 
-        if (line.Trim() == BlockCodeCulture.Null)
+        var trimmed = line.Trim();
+
+        if (trimmed == string.Empty)
+        {
+            return new BlockCodeBit([]);
+        }
+
+        if (trimmed == BlockCodeCulture.Null)
         {
             return BlockCodeBit.Default;
         }
 
-        return new BlockCodeBit(line
+        return new BlockCodeBit(trimmed
             .Split(BlockCodeCulture.ArraySeparator)
             .Select(Parse)
             .ToArray());
@@ -57,6 +64,8 @@ public sealed class BlockCodeBitConverter : BlockCodeTypeConverter<BlockCodeBit>
 [PublicAPI]
 public sealed class BlockCodeBitNullableConverter : BlockCodeTypeConverter<BlockCodeBit?>
 {
+    private readonly BlockCodeBitConverter _baseConverter = new();
+
     /// <inheritdoc />
     public override string? Serialize(BlockCodeBit? value, ValuePropertyInfo? propertyInfo)
     {
@@ -66,6 +75,6 @@ public sealed class BlockCodeBitNullableConverter : BlockCodeTypeConverter<Block
     /// <inheritdoc />
     public override BlockCodeBit? DeserializeVal(string line, ValuePropertyInfo? propertyInfo)
     {
-        return new BlockCodeBitConverter().DeserializeVal(line, propertyInfo);
+        return _baseConverter.DeserializeVal(line, propertyInfo);
     }
 }

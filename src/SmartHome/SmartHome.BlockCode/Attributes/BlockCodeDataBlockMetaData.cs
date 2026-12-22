@@ -13,6 +13,5 @@ internal sealed class BlockCodeDataBlockMetaData(EBlockCodeDataBlockType type) :
 
 internal enum EBlockCodeDataBlockType
 {
-    DataProperty,
-    HeadersProperty
+    HeadersProperty = 1
 }

@@ -7,7 +7,7 @@ using ICSharpCode.SharpZipLib.GZip;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Extensions;
-using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Parsing.Parser;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.Values;
@@ -332,8 +332,7 @@ public class BlockCodeSerializerTests : TestBase
         {
             TestDataNamed = new TestDataDto
             {
-                DataType = EBlockCodeDataType.D,
-                AdditionalHeaders = new DataBlockHeaders(('a', 'b'), ('c', 'd')),
+                DataBlockHeaders = new DataBlockHeaders(('t', 'd'), ('a', 'b'), ('c', 'd')),
                 Number = new BlockCodeNumber([12341.12314f, 1239104.1231f]),
                 NumberNullable = 1,
                 NumberNullableNull = null
@@ -350,7 +349,7 @@ public class BlockCodeSerializerTests : TestBase
             TestDataNullable = new TestDataDto
             {
                 Number = 1,
-                DataType = EBlockCodeDataType.D
+                DataBlockHeaders = new DataBlockHeaders(('t', 'b'))
             },
             TestDataNullableNull = null
         };

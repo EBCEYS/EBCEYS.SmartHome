@@ -35,6 +35,8 @@ public class BlockCodeBitConverterTests
         yield return Create("1,n,3", new BlockCodeBit(1, null, 3));
         yield return Create("n,n,n", new BlockCodeBit(null, null, null));
         yield return Create("       n,       n,      n        ", new BlockCodeBit(null, null, null));
+        yield return Create("", new BlockCodeBit([]));
+        yield return Create("    ", new BlockCodeBit([]));
 
         yield break;
 
@@ -60,8 +62,6 @@ public class BlockCodeBitConverterTests
     private static IEnumerable<TestCaseData> ToDeserializeInvalidTestCases()
     {
         yield return Create(null);
-        yield return Create("");
-        yield return Create("     ");
         yield return Create("ABCCDF");
         yield return Create("1234,abcdef");
         yield break;

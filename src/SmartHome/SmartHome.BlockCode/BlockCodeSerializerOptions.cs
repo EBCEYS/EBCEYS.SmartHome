@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
-using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Parsing.Parser;
+using SmartHome.BlockCode.Parsing.StreamsProcessing;
 using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.Initializer;
 
@@ -55,6 +56,11 @@ public sealed record BlockCodeSerializerOptions
     ///     The values' converter.
     /// </summary>
     public IBlockCodeConverter Converter { get; init; }
+
+    /// <summary>
+    ///     The block-code stream processor.
+    /// </summary>
+    public IBlockCodeStreamProcessor StreamProcessor { get; init; } = new BlockCodeStreamProcessor();
 
     /// <summary>
     ///     Indicates that serialized value should be written intended.

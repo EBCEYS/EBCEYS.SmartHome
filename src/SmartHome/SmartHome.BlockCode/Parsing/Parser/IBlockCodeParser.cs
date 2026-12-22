@@ -2,7 +2,7 @@ using JetBrains.Annotations;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Values;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.Parser;
 
 /// <summary>
 ///     The block code validator interface.

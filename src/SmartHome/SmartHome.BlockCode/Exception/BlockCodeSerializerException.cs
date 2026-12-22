@@ -1,5 +1,5 @@
 using JetBrains.Annotations;
-using SmartHome.BlockCode.Parsing;
+using SmartHome.BlockCode.Parsing.Parser;
 
 namespace SmartHome.BlockCode.Exception;
 
