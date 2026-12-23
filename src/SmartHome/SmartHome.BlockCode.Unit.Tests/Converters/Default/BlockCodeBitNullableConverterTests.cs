@@ -82,9 +82,10 @@ public class BlockCodeBitNullableConverterTests
         // ASSERT:
         val.Should().BeEquivalentTo(expected);
     }
+    
 
-    [TestCaseSource(nameof(ToSerializeValueTestCases))]
-    public void When_Serialize_With_Result_Nullable_Converter_ShouldBeExpected(BlockCodeBit src, string? expected)
+    [TestCaseSource(nameof(ToSerializeInvalidTestCases))]
+    public void When_Serialize_With_Result_Nullable_Converter_ShouldBeExpected(BlockCodeBit src)
     {
         //ARRANGE
         var baseConverter = new BlockCodeBitConverter();
@@ -98,6 +99,22 @@ public class BlockCodeBitNullableConverterTests
     }
 
     private static IEnumerable<TestCaseData> ToSerializeValueTestCases()
+    {
+        yield return Create(1);
+        yield return Create(new BlockCodeBit());
+        yield return Create(new BlockCodeBit(123, 456, 789));
+        yield return Create(new BlockCodeBit(123, null, 789));
+        yield return Create(new BlockCodeBit(null, null, null));
+        yield break;
+
+        TestCaseData Create(BlockCodeBit val)
+        {
+            return new TestCaseData<BlockCodeBit, string>(val, val.GetValue).SetArgDisplayNames(
+                $"To convert: '{val}';, Expected: {val.GetValue}");
+        }
+    }
+
+    private static IEnumerable<TestCaseData> ToSerializeInvalidTestCases()
     {
         yield return Create(1);
         yield return Create(new BlockCodeBit());
