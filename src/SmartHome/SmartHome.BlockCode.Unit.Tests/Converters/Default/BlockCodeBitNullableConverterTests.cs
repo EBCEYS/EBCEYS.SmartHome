@@ -84,8 +84,8 @@ public class BlockCodeBitNullableConverterTests
     }
     
 
-    [TestCaseSource(nameof(ToSerializeInvalidTestCases))]
-    public void When_Serialize_With_Result_Nullable_Converter_ShouldBeExpected(BlockCodeBit src)
+    [TestCaseSource(nameof(ToConvertersCompareTestCases))]
+    public void When_Convert_With_BitAndNullableConvertersWithSpecifiedCase_Result_Equal(BlockCodeBit src)
     {
         //ARRANGE
         var baseConverter = new BlockCodeBitConverter();
@@ -100,33 +100,31 @@ public class BlockCodeBitNullableConverterTests
 
     private static IEnumerable<TestCaseData> ToSerializeValueTestCases()
     {
-        yield return Create(1);
-        yield return Create(new BlockCodeBit());
-        yield return Create(new BlockCodeBit(123, 456, 789));
-        yield return Create(new BlockCodeBit(123, null, 789));
-        yield return Create(new BlockCodeBit(null, null, null));
-        yield break;
-
-        TestCaseData Create(BlockCodeBit val)
-        {
-            return new TestCaseData<BlockCodeBit, string>(val, val.GetValue).SetArgDisplayNames(
-                $"To convert: '{val}';, Expected: {val.GetValue}");
-        }
-    }
-
-    private static IEnumerable<TestCaseData> ToSerializeInvalidTestCases()
+        foreach (var val in SerializeValues())
     {
-        yield return Create(1);
-        yield return Create(new BlockCodeBit());
-        yield return Create(new BlockCodeBit(123, 456, 789));
-        yield return Create(new BlockCodeBit(123, null, 789));
-        yield return Create(new BlockCodeBit(null, null, null));
+        yield return new TestCaseData<BlockCodeBit, string>(val, val.GetValue)
+            .SetArgDisplayNames($"To convert: '{val}';, Expected: {val.GetValue}");
+    }
+    }
+    private static IEnumerable<TestCaseData> ToConvertersCompareTestCases()
+{
+    foreach (var val in SerializeValues())
+    {
+        yield return new TestCaseData<BlockCodeBit>(val)
+            .SetArgDisplayNames($"To convert: '{val}';, Value: {val.GetValue}");
+    }
+}
+
+    private static IEnumerable<BlockCodeBit> SerializeValues()
+    {
+        yield return 1;
+        yield return new BlockCodeBit();
+        yield return new BlockCodeBit([]);
+        yield return new BlockCodeBit(123, 456, 789);
+        yield return new BlockCodeBit(123, null, 789);
+        yield return new BlockCodeBit(null, null, null);
         yield break;
 
-        TestCaseData Create(BlockCodeBit val)
-        {
-            return new TestCaseData<BlockCodeBit, string>(val, val.GetValue).SetArgDisplayNames(
-                $"To convert: '{val}';, Expected: {val.GetValue}");
-        }
+        
     }
 }
