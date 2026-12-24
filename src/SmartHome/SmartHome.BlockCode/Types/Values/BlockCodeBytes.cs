@@ -4,42 +4,42 @@ using JetBrains.Annotations;
 namespace SmartHome.BlockCode.Types.Values;
 
 /// <summary>
-///     The block-code string.
+///     The block-code bytes string.
 /// </summary>
 [PublicAPI]
-public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeString>
+public readonly struct BlockCodeBytes : IBlockCodeValue, IEquatable<BlockCodeBytes>
 {
     private readonly byte[]? _vals = null;
 
     /// <summary>
-    ///     Initiates the new instance of <see cref="BlockCodeString" />.
+    ///     Initiates the new instance of <see cref="BlockCodeBytes" />.
     /// </summary>
-    public BlockCodeString()
+    public BlockCodeBytes()
     { }
 
     /// <summary>
-    ///     Initiates the new instance of <see cref="BlockCodeString" />.
+    ///     Initiates the new instance of <see cref="BlockCodeBytes" />.
     /// </summary>
-    public BlockCodeString(string val)
+    public BlockCodeBytes(string val)
     {
         _vals = BlockCodeCulture.Encoding.GetBytes(val);
     }
 
     /// <summary>
-    ///     Initiates the new instance of <see cref="BlockCodeString" />.
+    ///     Initiates the new instance of <see cref="BlockCodeBytes" />.
     /// </summary>
-    public BlockCodeString(byte[] vals)
+    public BlockCodeBytes(byte[] vals)
     {
         _vals = vals;
     }
 
     /// <inheritdoc />
     public string GetValue => _vals != null
-        ? BlockCodeCulture.Encoding.GetString(_vals)
+        ? Convert.ToHexString(_vals)
         : BlockCodeCulture.Null;
 
     /// <inheritdoc />
-    public bool Equals(BlockCodeString other)
+    public bool Equals(BlockCodeBytes other)
     {
         return _vals.SequenceEqual(other._vals);
     }
@@ -47,7 +47,7 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is BlockCodeString other)
+        if (obj is BlockCodeBytes other)
         {
             return Equals(other);
         }
@@ -62,39 +62,39 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     }
 
     /// <summary>
-    ///     Gets the default value of <see cref="BlockCodeString" />.
+    ///     Gets the default value of <see cref="BlockCodeBytes" />.
     /// </summary>
-    public static BlockCodeString Default => new();
+    public static BlockCodeBytes Default => new();
 
     /// <summary>
     ///     Casts the <paramref name="obj" /> to <see cref="string" />.
     /// </summary>
-    public static implicit operator string(BlockCodeString obj)
+    public static implicit operator string(BlockCodeBytes obj)
     {
         return obj.GetValue;
     }
 
     /// <summary>
-    ///     Casts the <paramref name="val" /> to <see cref="BlockCodeString" />.
+    ///     Casts the <paramref name="val" /> to <see cref="BlockCodeBytes" />.
     /// </summary>
-    public static implicit operator BlockCodeString(byte[]? val)
+    public static implicit operator BlockCodeBytes(byte[]? val)
     {
-        return val == null ? Default : new BlockCodeString(val);
+        return val == null ? Default : new BlockCodeBytes(val);
     }
 
     /// <summary>
-    ///     Casts the <paramref name="val" /> to <see cref="BlockCodeString" />.
+    ///     Casts the <paramref name="val" /> to <see cref="BlockCodeBytes" />.
     /// </summary>
-    public static implicit operator BlockCodeString(string? val)
+    public static implicit operator BlockCodeBytes(string? val)
     {
-        return val == null ? Default : new BlockCodeString(val);
+        return val == null ? Default : new BlockCodeBytes(val);
     }
 
     /// <summary>
     ///     Checks the equality of <paramref name="x" /> and <paramref name="y" />.
     /// </summary>
     /// <returns>true if parameters are equal; otherwise false.</returns>
-    public static bool operator ==(BlockCodeString x, BlockCodeString y)
+    public static bool operator ==(BlockCodeBytes x, BlockCodeBytes y)
     {
         return x.Equals(y);
     }
@@ -103,7 +103,7 @@ public readonly struct BlockCodeString : IBlockCodeValue, IEquatable<BlockCodeSt
     ///     Checks the equality of <paramref name="x" /> and <paramref name="y" />.
     /// </summary>
     /// <returns>true if parameters are not equal; otherwise false.</returns>
-    public static bool operator !=(BlockCodeString x, BlockCodeString y)
+    public static bool operator !=(BlockCodeBytes x, BlockCodeBytes y)
     {
         return !(x == y);
     }

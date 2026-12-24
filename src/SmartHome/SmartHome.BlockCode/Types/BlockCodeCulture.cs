@@ -31,9 +31,19 @@ public sealed class BlockCodeCulture : IFormatProvider
     public const char LineSeparator = ';';
 
     /// <summary>
+    ///     The byte representation of <see cref="LineSeparator" />.
+    /// </summary>
+    public const byte LineSeparatorB = (byte)';';
+
+    /// <summary>
     ///     The max line length.
     /// </summary>
     public const byte MaxLineLength = byte.MaxValue;
+
+    /// <summary>
+    ///     THe new line byte representation.
+    /// </summary>
+    public const byte NewLineB = (byte)'\n';
 
     private static readonly NumberFormatInfo FormatInfo = new()
     {
@@ -72,8 +82,8 @@ public sealed class BlockCodeCulture : IFormatProvider
     /// </summary>
     /// <param name="s">The symbol.</param>
     /// <returns>true if specified symbol is DataType header; otherwise false.</returns>
-    public static bool IsDataTypeKey(char? s)
+    public static bool IsNullSymbol(char? s)
     {
-        return s is 't' or 'T';
+        return s is 'n' or 'N';
     }
 }

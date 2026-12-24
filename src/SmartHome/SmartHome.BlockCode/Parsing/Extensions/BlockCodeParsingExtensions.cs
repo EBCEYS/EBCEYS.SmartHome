@@ -74,9 +74,7 @@ public static class BlockCodeParsingExtensions
                 .Where(x => x.MetaAttr != null)
                 .ToDictionary(x => x.MetaAttr!.Type, x => x.Prop);
 
-            return new BlockCodeDataBlockBaseProperties(
-                allProps[EBlockCodeDataBlockType.DataProperty],
-                allProps[EBlockCodeDataBlockType.HeadersProperty]);
+            return new BlockCodeDataBlockBaseProperties(allProps[EBlockCodeDataBlockType.HeadersProperty]);
         }
     }
 }

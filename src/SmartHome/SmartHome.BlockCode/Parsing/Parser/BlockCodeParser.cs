@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Parsing.Extensions;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.Parser;
 
 /// <summary>
 ///     The block code parser.
@@ -84,6 +84,11 @@ public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodePar
     {
         if (opts.UseCache)
         {
+            if (_cache.Count == opts.CacheSize)
+            {
+                _cache.TryRemove(_cache.First());
+            }
+
             _cache.AddOrUpdate(sourceType, (validationResults, dataProps, valueProps),
                 (_, _) => (validationResults, dataProps, valueProps));
         }

@@ -1,6 +1,6 @@
 using JetBrains.Annotations;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.Parser;
 
 /// <summary>
 ///     Indicates the criticality of validation error.

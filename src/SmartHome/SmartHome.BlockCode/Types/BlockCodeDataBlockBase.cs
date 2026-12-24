@@ -12,12 +12,6 @@ namespace SmartHome.BlockCode.Types;
 public abstract record BlockCodeDataBlockBase
 {
     /// <summary>
-    ///     The data type.
-    /// </summary>
-    [BlockCodeDataBlockMetaData(EBlockCodeDataBlockType.DataProperty)]
-    public EBlockCodeDataType? DataType { get; set; }
-
-    /// <summary>
     ///     The additional headers.
     /// </summary>
     /// <example>
@@ -26,9 +20,8 @@ public abstract record BlockCodeDataBlockBase
     ///     The written headers will be:<br />
     ///     "A=B C=D"
     /// </example>
-    /// <remarks>The key 'T' or 't' are reserved by <see cref="DataType" />.</remarks>
     [BlockCodeDataBlockMetaData(EBlockCodeDataBlockType.HeadersProperty)]
-    public DataBlockHeaders? AdditionalHeaders { get; set; } = [];
+    public DataBlockHeaders? DataBlockHeaders { get; set; } = [];
 }
 
 /// <summary>
@@ -43,42 +36,27 @@ public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The key value pairs to be headers.</param>
-    /// <exception cref="InvalidOperationException">
-    ///     If t or T ket presented in <paramref name="pairs" /> cause it's rezerved
-    ///     for <see cref="BlockCodeDataBlockBase.DataType" />.
-    /// </exception>
     public DataBlockHeaders(KeyValuePair<char, char>[] pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Key, x => x.Value);
-        CheckDictOrThrow();
     }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The key value pairs to be headers.</param>
-    /// <exception cref="InvalidOperationException">
-    ///     If t or T ket presented in <paramref name="pairs" /> cause it's rezerved
-    ///     for <see cref="BlockCodeDataBlockBase.DataType" />.
-    /// </exception>
     public DataBlockHeaders(IReadOnlyDictionary<char, char> pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Key, x => x.Value);
-        CheckDictOrThrow();
     }
 
     /// <summary>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The pairs.</param>
-    /// <exception cref="InvalidOperationException">
-    ///     If t or T ket presented in <paramref name="pairs" /> cause it's rezerved
-    ///     for <see cref="BlockCodeDataBlockBase.DataType" />.
-    /// </exception>
     public DataBlockHeaders(params ValueTuple<char, char>[] pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Item1, x => x.Item2);
-        CheckDictOrThrow();
     }
 
     /// <inheritdoc />
@@ -115,13 +93,4 @@ public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
 
     /// <inheritdoc />
     public IEnumerable<char> Values => _internal.Values;
-
-    private void CheckDictOrThrow()
-    {
-        if (_internal.Keys.Any(x => BlockCodeCulture.IsDataTypeKey(x)))
-        {
-            throw new InvalidOperationException(
-                $"The 'T' key is reserved for {nameof(BlockCodeDataBlockBase.DataType)}.");
-        }
-    }
 }

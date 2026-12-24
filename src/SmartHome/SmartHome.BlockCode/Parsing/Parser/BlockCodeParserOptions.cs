@@ -1,6 +1,6 @@
 using JetBrains.Annotations;
 
-namespace SmartHome.BlockCode.Parsing;
+namespace SmartHome.BlockCode.Parsing.Parser;
 
 /// <summary>
 ///     The block code validator options.
@@ -12,4 +12,9 @@ public record BlockCodeParserOptions
     ///     Indicates that validator should use cache.
     /// </summary>
     public bool UseCache { get; init; } = true;
+
+    /// <summary>
+    ///     The max num of cached type infos.
+    /// </summary>
+    public uint CacheSize { get; init; } = 100;
 }
