@@ -82,38 +82,38 @@ public class BlockCodeBitNullableConverterTests
         // ASSERT:
         val.Should().BeEquivalentTo(expected);
     }
-    
 
     [TestCaseSource(nameof(ToConvertersCompareTestCases))]
     public void When_Convert_With_BitAndNullableConvertersWithSpecifiedCase_Result_Equal(BlockCodeBit src)
     {
-        //ARRANGE
+        // ARRANGE:
         var baseConverter = new BlockCodeBitConverter();
-        
+
         // ACT:
         var nullableResult = _converter.Serialize(src, null);
         var baseResult = baseConverter.Serialize(src, null);
 
-       //ASSERT
-       nullableResult.Should().Be(baseResult);
+        // ASSERT:
+        nullableResult.Should().Be(baseResult);
     }
 
     private static IEnumerable<TestCaseData> ToSerializeValueTestCases()
     {
         foreach (var val in SerializeValues())
-    {
-        yield return new TestCaseData<BlockCodeBit, string>(val, val.GetValue)
-            .SetArgDisplayNames($"To convert: '{val}';, Expected: {val.GetValue}");
+        {
+            yield return new TestCaseData<BlockCodeBit, string>(val, val.GetValue)
+                .SetArgDisplayNames($"To convert: '{val}';, Expected: {val.GetValue}");
+        }
     }
-    }
+
     private static IEnumerable<TestCaseData> ToConvertersCompareTestCases()
-{
-    foreach (var val in SerializeValues())
     {
-        yield return new TestCaseData<BlockCodeBit>(val)
-            .SetArgDisplayNames($"To convert: '{val}';, Value: {val.GetValue}");
+        foreach (var val in SerializeValues())
+        {
+            yield return new TestCaseData<BlockCodeBit>(val)
+                .SetArgDisplayNames($"To convert: '{val}';, Value: {val.GetValue}");
+        }
     }
-}
 
     private static IEnumerable<BlockCodeBit> SerializeValues()
     {
@@ -124,7 +124,5 @@ public class BlockCodeBitNullableConverterTests
         yield return new BlockCodeBit(123, null, 789);
         yield return new BlockCodeBit(null, null, null);
         yield break;
-
-        
     }
 }
