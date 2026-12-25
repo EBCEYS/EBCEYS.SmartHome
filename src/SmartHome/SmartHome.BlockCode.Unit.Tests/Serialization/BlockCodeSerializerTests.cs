@@ -244,7 +244,7 @@ public class BlockCodeSerializerTests : TestBase
     public void When_SerializeToString_With_EmptyDto_And_DefaultOptions_Throws()
     {
         // ARRANGE:
-        var serializer = new BlockCodeSerializer();
+        var serializer = BlockCodeSerializer.Instance;
         var src = new NoPropertiesDto();
 
         // ACT:
@@ -258,7 +258,7 @@ public class BlockCodeSerializerTests : TestBase
     public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DefaultOptions_Throws()
     {
         // ARRANGE:
-        var serializer = new BlockCodeSerializer();
+        var serializer = BlockCodeSerializer.Instance;
         var src = new OnlyPlainPropertiesDto();
 
         // ACT:

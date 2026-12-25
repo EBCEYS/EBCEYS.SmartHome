@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Ebceys.Tests.Infrastructure" Version="1.0.63"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0"/>
+        <PackageReference Include="NUnit3TestAdapter" Version="6.4.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="NUnit.Framework" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\SmartHome.BlockCode.AspNetCore\SmartHome.BlockCode.AspNetCore.csproj" />
+    </ItemGroup>
+
+    <!-- Copy external assembly XML documentation files to output directory -->
+    <Target Name="CopyExternalXmlDocs" AfterTargets="ResolveReferences">
+        <ItemGroup>
+            <ExternalXmlDocs Include="@(ReferenceCopyLocalPaths->'%(RootDir)%(Directory)%(Filename).xml')"
+                             Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')" />
+        </ItemGroup>
+        <Copy SourceFiles="@(ExternalXmlDocs)"
+              DestinationFolder="$(OutDir)"
+              SkipUnchangedFiles="true" />
+    </Target>
+
+</Project>

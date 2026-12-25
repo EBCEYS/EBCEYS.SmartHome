@@ -17,11 +17,20 @@ public sealed record BlockCodeSerializerOptions
     /// </summary>
     /// <param name="parserOptions">The optional <see cref="IBlockCodeParser" /> options.</param>
     /// <param name="converterOptions">The optional <see cref="IBlockCodeConverter" /> options.</param>
-    public BlockCodeSerializerOptions(BlockCodeParserOptions? parserOptions = null,
-        BlockCodeConverterOptions? converterOptions = null)
+    public BlockCodeSerializerOptions(BlockCodeParserOptions? parserOptions,
+        BlockCodeConverterOptions? converterOptions)
     {
         ParserOptions = parserOptions;
         ConverterOptions = converterOptions;
+        Parser = new BlockCodeParser(ParserOptions ?? new BlockCodeParserOptions());
+        Converter = new BlockCodeConverter(ConverterOptions ?? new BlockCodeConverterOptions());
+    }
+
+    /// <summary>
+    ///     The block-code serializer options.
+    /// </summary>
+    public BlockCodeSerializerOptions()
+    {
         Parser = new BlockCodeParser(ParserOptions ?? new BlockCodeParserOptions());
         Converter = new BlockCodeConverter(ConverterOptions ?? new BlockCodeConverterOptions());
     }
