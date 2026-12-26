@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
+using SmartHome.BlockCode.Types.DataBlocks;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Benchmark;
@@ -33,7 +33,8 @@ public class DataBlockHeadersConverter : JsonConverter<DataBlockHeaders>
 {
     public override DataBlockHeaders? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        var dict = JsonSerializer.Deserialize<Dictionary<char, char>>(ref reader, options);
+        var dict = JsonSerializer.Deserialize<Dictionary<char, char>>(ref reader, options)
+            ?.ToDictionary(x => new DataBlockHeaderKey(x.Key), x => new DataBlockHeaderValue(x.Value));
         if (dict == null)
         {
             return null;

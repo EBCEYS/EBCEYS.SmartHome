@@ -2,6 +2,7 @@ using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Parsing.Extensions;
+using SmartHome.BlockCode.Types.DataBlocks;
 
 namespace SmartHome.BlockCode.Types.Initializer;
 

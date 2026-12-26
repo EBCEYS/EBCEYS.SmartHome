@@ -20,6 +20,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode.AspNetC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode.AspNetCore.Integration.Tests", "SmartHome.BlockCode.AspNetCore.Integration.Tests\SmartHome.BlockCode.AspNetCore.Integration.Tests.csproj", "{C4B794F8-1AF1-4A57-B776-B3EBE4FB8EE7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BlockCode.AspNetCore.Unit.Tests", "SmartHome.BlockCode.AspNetCore.Unit.Tests\SmartHome.BlockCode.AspNetCore.Unit.Tests.csproj", "{16E4CE99-C85D-4582-AA9E-E89B39543DBB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -46,6 +48,10 @@ Global
 		{C4B794F8-1AF1-4A57-B776-B3EBE4FB8EE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C4B794F8-1AF1-4A57-B776-B3EBE4FB8EE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C4B794F8-1AF1-4A57-B776-B3EBE4FB8EE7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{16E4CE99-C85D-4582-AA9E-E89B39543DBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16E4CE99-C85D-4582-AA9E-E89B39543DBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16E4CE99-C85D-4582-AA9E-E89B39543DBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16E4CE99-C85D-4582-AA9E-E89B39543DBB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{37A14C24-80C8-4F7F-99C7-9A623E77666F} = {F059E5DB-1828-4657-9014-2EB9BE4B2A29}
@@ -54,5 +60,6 @@ Global
 		{B53A542C-C2BE-4528-88C0-55FFB2D4208B} = {3490D71F-623F-4BEA-9AB9-7472C8474E85}
 		{667F906C-2B2F-449A-B908-8E4BA4F31A3A} = {3490D71F-623F-4BEA-9AB9-7472C8474E85}
 		{C4B794F8-1AF1-4A57-B776-B3EBE4FB8EE7} = {F059E5DB-1828-4657-9014-2EB9BE4B2A29}
+		{16E4CE99-C85D-4582-AA9E-E89B39543DBB} = {F059E5DB-1828-4657-9014-2EB9BE4B2A29}
 	EndGlobalSection
 EndGlobal

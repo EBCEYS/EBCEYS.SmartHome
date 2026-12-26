@@ -7,7 +7,7 @@ internal class BlockCodeProblemDetailsWriter : IProblemDetailsWriter
 {
     public ValueTask WriteAsync(ProblemDetailsContext context)
     {
-        BlockCodeProblemDetails pd = context.ProblemDetails;
+        var pd = BlockCodeProblemDetails.Cast(context.ProblemDetails);
         context.HttpContext.BlockCodeSerializer.Serialize(context.HttpContext.Response.Body,
             typeof(BlockCodeProblemDetails), pd);
         return ValueTask.CompletedTask;

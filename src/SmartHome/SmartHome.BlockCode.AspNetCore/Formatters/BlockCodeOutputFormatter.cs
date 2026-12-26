@@ -34,7 +34,7 @@ internal class BlockCodeOutputFormatter : TextOutputFormatter
         var type = context.ObjectType;
         if (context.Object is ProblemDetails problems)
         {
-            obj = (BlockCodeProblemDetails)problems;
+            obj = BlockCodeProblemDetails.Cast(problems);
             type = typeof(BlockCodeProblemDetails);
         }
 

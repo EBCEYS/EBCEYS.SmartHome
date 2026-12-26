@@ -10,6 +10,7 @@ using SmartHome.BlockCode.Extensions;
 using SmartHome.BlockCode.Parsing.Parser;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
+using SmartHome.BlockCode.Types.DataBlocks;
 using SmartHome.BlockCode.Types.Values;
 
 // ReSharper disable UnusedAutoPropertyAccessor.Global
