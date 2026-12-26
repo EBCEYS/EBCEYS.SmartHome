@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+    </PropertyGroup>
+
+
+    <ItemGroup>
+        <Content Include="..\..\..\LICENSE">
+            <Link>LICENSE</Link>
+        </Content>
+        <None Include="..\..\..\LICENSE" Pack="true" PackagePath=""/>
+    </ItemGroup>
+
+
+    <ItemGroup>
+      <PackageReference Include="Ebceys.Infrastructure" Version="1.0.63" />
+    </ItemGroup>
+
+
+    <ItemGroup>
+      <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj" />
+    </ItemGroup>
+</Project>

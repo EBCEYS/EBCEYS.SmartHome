@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Parsing.Extensions;
-using SmartHome.BlockCode.Types;
+using SmartHome.BlockCode.Types.DataBlocks;
 
 namespace SmartHome.BlockCode.Parsing;
 

@@ -4,6 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
     </PropertyGroup>
@@ -13,9 +14,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Content Include="..\..\..\LICENSE">
-        <Link>LICENSE</Link>
-      </Content>
+        <Content Include="..\..\..\LICENSE">
+            <Link>LICENSE</Link>
+        </Content>
         <None Include="..\..\..\LICENSE" Pack="true" PackagePath=""/>
     </ItemGroup>
 

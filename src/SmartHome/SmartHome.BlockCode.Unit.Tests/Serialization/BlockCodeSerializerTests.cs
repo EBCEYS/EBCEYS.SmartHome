@@ -10,6 +10,7 @@ using SmartHome.BlockCode.Extensions;
 using SmartHome.BlockCode.Parsing.Parser;
 using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
+using SmartHome.BlockCode.Types.DataBlocks;
 using SmartHome.BlockCode.Types.Values;
 
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -244,7 +245,7 @@ public class BlockCodeSerializerTests : TestBase
     public void When_SerializeToString_With_EmptyDto_And_DefaultOptions_Throws()
     {
         // ARRANGE:
-        var serializer = new BlockCodeSerializer();
+        var serializer = BlockCodeSerializer.Instance;
         var src = new NoPropertiesDto();
 
         // ACT:
@@ -258,7 +259,7 @@ public class BlockCodeSerializerTests : TestBase
     public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DefaultOptions_Throws()
     {
         // ARRANGE:
-        var serializer = new BlockCodeSerializer();
+        var serializer = BlockCodeSerializer.Instance;
         var src = new OnlyPlainPropertiesDto();
 
         // ACT:
