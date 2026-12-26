@@ -16,42 +16,46 @@ public class BlockCodeBooleanConverterTests
     }
 
     [TestCaseSource(nameof(ToDeserializeValidTestCases))]
-    public void CanDeserializeVal(string src, BlockCodeBoolean expected)
+    public void When_Deserialize_With_ValidValues_Result_ExpectedValue(string src, BlockCodeBoolean expected)
     {
+        // ARRANGE
+
+        // ACT
         var res = _converter.DeserializeVal(src, null);
+
+        // ASSERT
         res.Should().Be(expected);
     }
 
-    [TestCaseSource(nameof(ToDeserializeInvalidTestCases))]
-    public void CanDeserializeInvalid(string? src)
+    [TestCaseSource(nameof(InvalidValues))]
+    public void When_Deserialize_With_InvalidValues_Result_ConverterException(string? src)
     {
+        // ARRANGE
+
+        // ACT
         var act = () =>  _converter.DeserializeVal(src!, null);
+
+        // ASSERT
         act.Should().ThrowExactly<BlockCodeConverterException<BlockCodeBoolean>>();
     }
 
     [TestCaseSource(nameof(ToSerializeValidTestCases))]
-    public void CanSerializeVal(BlockCodeBoolean src, string expected)
+    public void When_Serialize_With_ValidValue_Result_ExpectedString(BlockCodeBoolean src, string expected)
     {
+        // ARRANGE
+
+        // ACT
         var val = _converter.Serialize(src, null);
+
+        // ASSERT
         val.Should().Be(expected);
     }
-
-    private static IEnumerable<TestCaseData> ToDeserializeInvalidTestCases()
-    {
-        foreach (var value in InvalidValues())
-        {
-            yield return new TestCaseData(value);
-        }
-    }
-
-   
 
     private static IEnumerable<string?> InvalidValues()
     {
        yield return null;
        yield return "x";
        yield return "tx";
-       yield return "T,F";
        yield return "t,,f";
        yield return "t,";
        yield return ", ";
@@ -64,8 +68,11 @@ public class BlockCodeBooleanConverterTests
         yield return new TestCaseData("t", new BlockCodeBoolean(true));
         yield return new TestCaseData("f", new BlockCodeBoolean(false));
         yield return new TestCaseData("n", BlockCodeBoolean.Default);
+        yield return new TestCaseData("N", BlockCodeBoolean.Default);
+        yield return new TestCaseData("T,F", new BlockCodeBoolean(new bool?[] { true, false }));
         yield return new TestCaseData("t,f",new BlockCodeBoolean(new bool?[] { true, false }));
         yield return new TestCaseData("t,f,n", new BlockCodeBoolean(new bool?[] { true, false, null }));
+        yield return new TestCaseData("t,f,N", new BlockCodeBoolean(new bool?[] { true, false, null }));
         yield return new TestCaseData("n,n", new BlockCodeBoolean(new bool?[] { null, null }));
         yield return new TestCaseData("t ,f ,n  ", new BlockCodeBoolean(new bool?[] { true, false, null }));
         yield return new TestCaseData(" ", new BlockCodeBoolean(Array.Empty<bool>()));

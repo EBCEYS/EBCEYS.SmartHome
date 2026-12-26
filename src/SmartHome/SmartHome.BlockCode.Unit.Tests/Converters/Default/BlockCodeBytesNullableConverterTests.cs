@@ -5,41 +5,44 @@ using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Unit.Tests.Converters.Default;
 
-public class BlockBytesNullableConverterTests
+public class BlockCodeBytesNullableConverterTests
 {
-    private BlockCodeBytesConverter _converter = null!;
+    private BlockCodeBytesNullableConverter _converter = null!;
 
     [SetUp]
     public void Setup()
     {
-        _converter = new BlockCodeBytesConverter();
+        _converter = new BlockCodeBytesNullableConverter();
     }
 
     [TestCaseSource(nameof(ToDeserializeValidTestCases))]
-    public void When_Deserialize_With_SpecifiedValidValues_Expect_SpecifiedResult(string src, BlockCodeBytes? expected)
+    public void When_Deserialize_With_ValidValues_Result_ExpectedValue(string src, BlockCodeBytes? expected)
     {
-        // ACT:
+        // ARRANGE
+
+        // ACT
         var res = _converter.DeserializeVal(src,
             null); // forward null as ValuePropertyInfo, because default converters ignore them now.
 
-        // ASSERT:
+        // ASSERT
         res.Should().Be(expected);
     }
 
     private static IEnumerable<TestCaseData> ToDeserializeValidTestCases()
     {
-        yield return Create("n", new BlockCodeBytes());
-        yield return Create("",  new BlockCodeBytes(Array.Empty<byte>()));
-        yield return Create("     ", new BlockCodeBytes([]));
-        yield return Create("00", new BlockCodeBytes(new byte[] { 0x00 }));
-        yield return Create("6e", new BlockCodeBytes(new byte[] { 0x6E }));
-        yield return Create("6E", new BlockCodeBytes(new byte[] { 0x6E }));
+        yield return Create("n", BlockCodeBytes.Default);
+        yield return Create("N", BlockCodeBytes.Default);
+        yield return Create("",  Array.Empty<byte>());
+        yield return Create("     ", Array.Empty<byte>());
+        yield return Create("00", new byte[] { 0x00 });
+        yield return Create("6e", new byte[] { 0x6E });
+        yield return Create("6E", new byte[] { 0x6E });
         yield return Create("DEADBEEF",
-            new BlockCodeBytes(new byte[] { 0xDE, 0xAD, 0xBE, 0xEF }));
+            new byte[] { 0xDE, 0xAD, 0xBE, 0xEF });
         yield return Create("  deadbeef  ",
-            new BlockCodeBytes(new byte[] { 0xDE, 0xAD, 0xBE, 0xEF }));
+           new byte[] { 0xDE, 0xAD, 0xBE, 0xEF });
         yield return Create("  0A0b  ",
-            new BlockCodeBytes(new byte[] { 0x0A, 0x0B }));
+            new byte[] { 0x0A, 0x0B });
 
         yield break;
 
@@ -51,21 +54,22 @@ public class BlockBytesNullableConverterTests
     }
 
     [TestCaseSource(nameof(ToDeserializeInvalidTestCases))]
-    public void When_Deserialize_With_SpecifiedInvalidSource_Result_ConverterException(string? src)
+    public void When_Deserialize_With_InvalidValues_Result_ConverterException(string? src)
     {
-        // ACT:
+        // ARRANGE
+
+        // ACT
 #pragma warning disable CS8604 // Possible null reference argument.
         var act = () => _converter.DeserializeVal(src, null);
 #pragma warning restore CS8604 // Possible null reference argument.
 
-        // ASSERT:
+        // ASSERT
         act.Should().ThrowExactly<BlockCodeConverterException<BlockCodeBytes>>();
     }
 
     private static IEnumerable<TestCaseData> ToDeserializeInvalidTestCases()
     {
         yield return Create(null);
-        yield return Create("N");
         yield return Create("ABC");
         yield return Create("GG");
         yield return Create("0x0A");
@@ -81,27 +85,41 @@ public class BlockBytesNullableConverterTests
     }
 
     [TestCaseSource(nameof(ToSerializeValueTestCases))]
-    public void When_Serialize_With_SpecifiedCase_Result_ShouldBeExpected(BlockCodeBytes src, string expected)
+    public void When_Serialize_With_ValidValue_Result_ExpectedString(BlockCodeBytes src, string expected)
     {
-        // ACT:
+        // ARRANGE
+
+        // ACT
         var val = _converter.Serialize(src, null);
 
-        // ASSERT:
+        // ASSERT
         val.Should().BeEquivalentTo(expected);
     }
 
     [TestCaseSource(nameof(ToConvertersCompareTestCases))]
-    public void When_Convert_With_BitAndNullableConvertersWithSpecifiedCase_Result_Equal(BlockCodeBytes src)
+    public void When_Serialize_With_BytesAndNullableConverters_Result_Equal(BlockCodeBytes src)
     {
-        // ARRANGE:
-        var baseConverter = new BlockCodeBytesNullableConverter();
+        // ARRANGE
+        var baseConverter = new BlockCodeBytesConverter();
 
-        // ACT:
+        // ACT
         var nullableResult = _converter.Serialize(src, null);
         var baseResult = baseConverter.Serialize(src, null);
 
-        // ASSERT:
+        // ASSERT
         nullableResult.Should().Be(baseResult);
+    }
+    [Test]
+    public void When_Serialize_With_NullValue_Result_Null()
+    {
+        // ARRANGE
+        BlockCodeBytes? src = null;
+
+        // ACT
+        var res = _converter.Serialize(src, null);
+
+        // ASSERT
+        res.Should().BeNull();
     }
 
     private static IEnumerable<TestCaseData> ToSerializeValueTestCases()
@@ -125,9 +143,9 @@ public class BlockBytesNullableConverterTests
     private static IEnumerable<BlockCodeBytes> SerializeValues()
     {
         yield return BlockCodeBytes.Default;
-        yield return new BlockCodeBytes(Array.Empty<byte>());
-        yield return new BlockCodeBytes(new byte[] { 0x00 });
-        yield return new BlockCodeBytes(new byte[] { 0x0A, 0xFF });
-        yield return new BlockCodeBytes(new byte[] { 0xDE, 0xAD, 0xBE, 0xEF });
+        yield return Array.Empty<byte>();
+        yield return new byte[] { 0x00 };
+        yield return new byte[] { 0x0A, 0xFF };
+        yield return new byte[] { 0xDE, 0xAD, 0xBE, 0xEF };
     }
 }

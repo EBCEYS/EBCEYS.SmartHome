@@ -16,22 +16,29 @@ public class BlockCodeNumberNullableConverterTests
     }
 
     [TestCaseSource(nameof(ToDeserializeValidTestCases))]
-    public void When_Deserialize_With_ValidSource_Expect_Result(string src, BlockCodeNumber? expected)
+    public void When_Deserialize_With_ValidValues_Result_ExpectedValue(string src, BlockCodeNumber? expected)
     {
+        // ARRANGE
+
+        // ACT
         var res = _converter.DeserializeVal(src, null);
+
+        // ASSERT
         res.Should().Be(expected);
     }
 
     private static IEnumerable<TestCaseData> ToDeserializeValidTestCases()
     {
-        yield return Create("1", new BlockCodeNumber(1d));
-        yield return Create("1,2,3", new BlockCodeNumber(new double[] { 1, 2, 3 }));
-        yield return Create("1,n,2", new BlockCodeNumber(new double?[] { 1, null, 2 }));
+        yield return Create("1", 1d);
+        yield return Create("1,2,3", new double?[] { 1, 2, 3 });
+        yield return Create("1,n,2", new double?[] { 1, null, 2 });
         yield return Create("n", BlockCodeNumber.Default);
-        yield return Create("n,n", new BlockCodeNumber(new double?[] { null, null }));
-        yield return Create("  1 , 2 ", new BlockCodeNumber(new double[] { 1, 2 }));
-        yield return Create("", new BlockCodeNumber(Array.Empty<double>()));
-        yield return Create("   ", new BlockCodeNumber(Array.Empty<double>()));
+        yield return Create("N", BlockCodeNumber.Default);
+        yield return Create("n,n", new double?[] { null, null });
+        yield return Create("1,N,2", new double?[] { 1, null, 2 });
+        yield return Create("  1 , 2 ", new double?[] { 1, 2 });
+        yield return Create("", Array.Empty<double?>());
+        yield return Create("   ", Array.Empty<double?>());
         yield break;
 
         TestCaseData Create(string src, BlockCodeNumber expected)
@@ -44,25 +51,27 @@ public class BlockCodeNumberNullableConverterTests
     [TestCase("1.5", 1.5d)]
     [TestCase("-2.25", -2.25d)]
     [SetCulture("ru-RU")]
-    public void When_Deserialize_Decimal_UnderRussianCulture_ExpectNumber(string src, double expected)
+    public void When_Deserialize_With_DecimalUnderRussianCulture_Result_ExpectedNumber(string src, double expected)
     {
+        // ARRANGE
+
+        // ACT
         var res = _converter.DeserializeVal(src, null);
+
+        // ASSERT
         res.Should().Be(new BlockCodeNumber(expected));
     }
 
-    [TestCaseSource(nameof(ToDeserializeInvalidTestCases))]
-    public void When_Deserialize_With_InvalidSource_Result_ConverterException(string? src)
+    [TestCaseSource(nameof(InvalidValues))]
+    public void When_Deserialize_With_InvalidValues_Result_ConverterException(string? src)
     {
-        var act = () => _converter.DeserializeVal(src!, null);
-        act.Should().ThrowExactly<BlockCodeConverterException<BlockCodeNumber>>();
-    }
+        // ARRANGE
 
-    private static IEnumerable<TestCaseData> ToDeserializeInvalidTestCases()
-    {
-        foreach (var value in InvalidValues())
-        {
-            yield return new TestCaseData(value);
-        }
+        // ACT
+        var act = () => _converter.DeserializeVal(src!, null);
+
+        // ASSERT
+        act.Should().ThrowExactly<BlockCodeConverterException<BlockCodeNumber>>();
     }
 
     private static IEnumerable<string?> InvalidValues()
@@ -73,25 +82,29 @@ public class BlockCodeNumberNullableConverterTests
         yield return "1,,2";
         yield return "1,";
         yield return "1.2.3";
-        yield return "N";
     }
 
     [TestCaseSource(nameof(ToSerializeValidTestCases))]
-    public void When_Serialize_With_ValidValue_Expect_String(BlockCodeNumber src, string expected)
+    public void When_Serialize_With_ValidValue_Result_ExpectedString(BlockCodeNumber src, string expected)
     {
+        // ARRANGE
+
+        // ACT
         var val = _converter.Serialize(src, null);
+
+        // ASSERT
         val.Should().Be(expected);
     }
 
     private static IEnumerable<TestCaseData> ToSerializeValidTestCases()
     {
         yield return Create(BlockCodeNumber.Default, "n");
-        yield return Create(new BlockCodeNumber(Array.Empty<double>()), "");
-        yield return Create(new BlockCodeNumber(1d), "1");
-        yield return Create(new BlockCodeNumber(1.5d), "1.5");
-        yield return Create(new BlockCodeNumber(-2.25d), "-2.25");
-        yield return Create(new BlockCodeNumber(new double?[] { 1, null, -2.5 }), "1,n,-2.5");
-        yield return Create(new BlockCodeNumber(new double?[] { null, null }), "n,n");
+        yield return Create(Array.Empty<double?>(), "");
+        yield return Create(1d, "1");
+        yield return Create(1.5d, "1.5");
+        yield return Create(-2.25d, "-2.25");
+        yield return Create(new double?[] { 1, null, -2.5 }, "1,n,-2.5");
+        yield return Create(new double?[] { null, null }, "n,n");
         yield break;
 
         TestCaseData Create(BlockCodeNumber val, string expected)
@@ -101,35 +114,41 @@ public class BlockCodeNumberNullableConverterTests
         }
     }
 
-    [TestCaseSource(nameof(ToCompareTestCases))]
-    public void When_Serialize_With_NullableAndBaseConverters_Result_Equal(BlockCodeNumber src)
+    [TestCaseSource(nameof(CompareValues))]
+    public void When_Serialize_With_NumberAndNullableConverters_Result_Equal(BlockCodeNumber src)
     {
+        // ARRANGE
         var baseConverter = new BlockCodeNumberConverter();
 
+        // ACT
         var nullableResult = _converter.Serialize(src, null);
         var baseResult = baseConverter.Serialize(src, null);
 
+        // ASSERT
         nullableResult.Should().Be(baseResult);
     }
 
-    private static IEnumerable<TestCaseData> ToCompareTestCases()
+    private static IEnumerable<BlockCodeNumber> CompareValues()
     {
-        yield return new TestCaseData(BlockCodeNumber.Default);
-        yield return new TestCaseData(new BlockCodeNumber(Array.Empty<double>()));
-        yield return new TestCaseData(new BlockCodeNumber(1d));
-        yield return new TestCaseData(new BlockCodeNumber(1.5d));
-        yield return new TestCaseData(new BlockCodeNumber(-2.25d));
-        yield return new TestCaseData(new BlockCodeNumber(new double?[] { 1, null, -2.5 }));
-        yield return new TestCaseData(new BlockCodeNumber(new double?[] { null, null }));
+        yield return BlockCodeNumber.Default;
+        yield return Array.Empty<double?>();
+        yield return 1d;
+        yield return 1.5d;
+        yield return -2.25d;
+        yield return new double?[] { 1, null, -2.5 };
+        yield return new double?[] { null, null };
     }
 
     [Test]
-    public void When_Serialize_Null_Result_IsNull()
+    public void When_Serialize_With_NullValue_Result_Null()
     {
+        // ARRANGE
         BlockCodeNumber? src = null;
 
+        // ACT
         var result = _converter.Serialize(src, null);
 
+        // ASSERT
         result.Should().BeNull();
     }
 }
