@@ -30,6 +30,8 @@ public class BlockCodeNumberConverterTests
     private static IEnumerable<TestCaseData> ToDeserializeValidTestCases()
     {
         yield return Create("1", 1d);
+        yield return Create("1.5", 1.5d);
+        yield return Create("-2.25", -2.25d);
         yield return Create("1,2,3", new double?[] { 1, 2, 3 });
         yield return Create("1,n,2", new double?[] { 1, null, 2 });
         yield return Create("n", BlockCodeNumber.Default);

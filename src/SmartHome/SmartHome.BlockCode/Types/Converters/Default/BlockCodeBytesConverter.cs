@@ -29,7 +29,7 @@ public sealed class BlockCodeBytesConverter : BlockCodeTypeConverter<BlockCodeBy
             return new BlockCodeBytes([]);
         }
 
-        if (trimmed == BlockCodeCulture.Null)
+        if (BlockCodeCulture.IsNullSymbol(trimmed))
         {
             return BlockCodeBytes.Default;
         }

@@ -1,5 +1,4 @@
 using JetBrains.Annotations;
-using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Parsing;
 using SmartHome.BlockCode.Types.Converters.Exceptions;
 using SmartHome.BlockCode.Types.Values;
@@ -29,21 +28,27 @@ public sealed class BlockCodeBooleanConverter : BlockCodeTypeConverter<BlockCode
             return new BlockCodeBoolean(Array.Empty<bool>());
         }
 
-        if (trimmed == BlockCodeCulture.Null)
+        if (BlockCodeCulture.IsNullSymbol(trimmed))
         {
             return BlockCodeBoolean.Default;
         }
 
         var bools = trimmed.Split(BlockCodeCulture.ArraySeparator)
-            .Select(x => x.Trim()[0])
-            .Select<char, bool?>(x =>
+            .Select(x => x.Trim())
+            .Select<string, bool?>(x =>
             {
-                return x switch
+                if (x.Length != 1)
+                {
+                    throw new BlockCodeConverterException<BlockCodeBoolean>(
+                        $"The value {x} could not be converter to element of {nameof(BlockCodeBoolean)}");
+                }
+
+                return char.ToLowerInvariant(x[0]) switch
                 {
                     't' => true,
                     'f' => false,
                     BlockCodeCulture.NullC => null,
-                    _ => throw new BlockCodeSerializerException(
+                    _ => throw new BlockCodeConverterException<BlockCodeBoolean>(
                         $"The value {x} could not be converter to element of {nameof(BlockCodeBoolean)}")
                 };
             })

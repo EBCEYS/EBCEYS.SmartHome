@@ -41,7 +41,7 @@ public readonly struct BlockCodeBytes : IBlockCodeValue, IEquatable<BlockCodeByt
     /// <inheritdoc />
     public bool Equals(BlockCodeBytes other)
     {
-        return _vals.SequenceEqual(other._vals);
+        return GetValue.Equals(other.GetValue, StringComparison.InvariantCultureIgnoreCase);
     }
 
     /// <inheritdoc />

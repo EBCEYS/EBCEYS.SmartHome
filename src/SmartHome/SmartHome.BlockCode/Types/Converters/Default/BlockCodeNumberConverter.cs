@@ -28,7 +28,7 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
             return new BlockCodeNumber(Array.Empty<double>());
         }
 
-        if (trimmed == BlockCodeCulture.Null)
+        if (BlockCodeCulture.IsNullSymbol(trimmed))
         {
             return BlockCodeNumber.Default;
         }
@@ -42,17 +42,17 @@ public sealed class BlockCodeNumberConverter : BlockCodeTypeConverter<BlockCodeN
 
     private static double? Parse(string src)
     {
-        if (double.TryParse(src, out var result))
+        if (double.TryParse(src, BlockCodeCulture.Instance, out var result))
         {
             return result;
         }
 
-        if (src == BlockCodeCulture.Null)
+        if (BlockCodeCulture.IsNullSymbol(src))
         {
             return null;
         }
 
-        throw new BlockCodeConverterException<BlockCodeBit>(src);
+        throw new BlockCodeConverterException<BlockCodeNumber>(src);
     }
 }
 
