@@ -43,7 +43,7 @@ public sealed class BlockCodeCulture : IFormatProvider
     /// <summary>
     ///     The max line length.
     /// </summary>
-    public const byte MaxLineLength = byte.MaxValue;
+    public const ushort MaxLineLength = ushort.MaxValue;
 
     /// <summary>
     ///     THe new line byte representation.

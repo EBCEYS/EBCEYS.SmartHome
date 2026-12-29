@@ -10,7 +10,7 @@ namespace SmartHome.BlockCode.Parsing.StreamsProcessing;
 public sealed class BlockCodeStreamProcessor : IBlockCodeStreamProcessor
 {
     private const byte LinesSeparator = BlockCodeCulture.LineSeparatorB;
-    private const byte MaxLength = BlockCodeCulture.MaxLineLength;
+    private const ushort MaxLength = BlockCodeCulture.MaxLineLength;
 
     /// <inheritdoc />
     public void WriteToken(Stream target, ReadOnlySpan<byte> bytes)
