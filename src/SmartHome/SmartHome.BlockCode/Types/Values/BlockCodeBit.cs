@@ -50,7 +50,7 @@ public readonly struct BlockCodeBit : IBlockCodeValue, IEquatable<BlockCodeBit>
     /// <inheritdoc />
     public bool Equals(BlockCodeBit other)
     {
-        return _val.SequenceEqual(other._val);
+        return GetValue.Equals(other.GetValue, StringComparison.InvariantCultureIgnoreCase);
     }
 
     /// <inheritdoc />

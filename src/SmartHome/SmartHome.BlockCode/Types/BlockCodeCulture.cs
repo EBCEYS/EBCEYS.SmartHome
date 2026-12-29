@@ -26,6 +26,11 @@ public sealed class BlockCodeCulture : IFormatProvider
     public const char NullC = 'n';
 
     /// <summary>
+    ///     The null symbol in upper case.
+    /// </summary>
+    public const char NullCUpper = 'N';
+
+    /// <summary>
     ///     The code-block lines separator.
     /// </summary>
     public const char LineSeparator = ';';
@@ -85,5 +90,15 @@ public sealed class BlockCodeCulture : IFormatProvider
     public static bool IsNullSymbol(char? s)
     {
         return s is 'n' or 'N';
+    }
+
+    /// <summary>
+    ///     Indicates that specified character is a DataType header key.
+    /// </summary>
+    /// <param name="s">The symbol.</param>
+    /// <returns>true if specified symbol is DataType header; otherwise false.</returns>
+    public static bool IsNullSymbol(string? s)
+    {
+        return s is "n" or "N";
     }
 }

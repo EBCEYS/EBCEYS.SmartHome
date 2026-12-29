@@ -3,8 +3,9 @@ using System.Reflection;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 using SmartHome.BlockCode.Exception;
+using SmartHome.BlockCode.Helpers;
 using SmartHome.BlockCode.Parsing.Extensions;
-using SmartHome.BlockCode.Types;
+using SmartHome.BlockCode.Types.DataBlocks;
 
 namespace SmartHome.BlockCode.Parsing;
 
@@ -50,7 +51,7 @@ public readonly struct DataPropertyInfo
                 $"Property {prop.PropertyType}:{prop.Name} is not {nameof(BlockCodeDataBlockBase)}");
         }
 
-        Attributes = prop.GetCustomAttributes<BlockCodeContentAttribute>().ToArray();
+        Attributes = prop.GetBlockCodeAttributes();
         Name = GetPropName(prop, Attributes);
         PropertyInfo = prop;
     }

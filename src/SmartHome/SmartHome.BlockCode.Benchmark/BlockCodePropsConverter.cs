@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SmartHome.BlockCode.Types;
 using SmartHome.BlockCode.Types.Converters;
+using SmartHome.BlockCode.Types.DataBlocks;
 using SmartHome.BlockCode.Types.Values;
 
 namespace SmartHome.BlockCode.Benchmark;
@@ -33,7 +33,8 @@ public class DataBlockHeadersConverter : JsonConverter<DataBlockHeaders>
 {
     public override DataBlockHeaders? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        var dict = JsonSerializer.Deserialize<Dictionary<char, char>>(ref reader, options);
+        var dict = JsonSerializer.Deserialize<Dictionary<char, char>>(ref reader, options)
+            ?.ToDictionary(x => new DataBlockHeaderKey(x.Key), x => new DataBlockHeaderValue(x.Value));
         if (dict == null)
         {
             return null;
@@ -52,5 +53,45 @@ public class DataBlockHeadersConverter : JsonConverter<DataBlockHeaders>
         }
 
         writer.WriteEndObject();
+    }
+}
+
+public class DataBlockKeyConverter : JsonConverter<DataBlockHeaderKey>
+{
+    public override DataBlockHeaderKey Read(ref Utf8JsonReader reader, Type typeToConvert,
+        JsonSerializerOptions options)
+    {
+        var str = reader.GetString();
+        if (str is not { Length: 1 })
+        {
+            throw new JsonException("Invalid DataBlockHeaderKey format.");
+        }
+
+        return new DataBlockHeaderKey(str[0]);
+    }
+
+    public override void Write(Utf8JsonWriter writer, DataBlockHeaderKey value, JsonSerializerOptions options)
+    {
+        writer.WriteStringValue([value]);
+    }
+}
+
+public class DataBlockValueConverter : JsonConverter<DataBlockHeaderValue>
+{
+    public override DataBlockHeaderValue Read(ref Utf8JsonReader reader, Type typeToConvert,
+        JsonSerializerOptions options)
+    {
+        var str = reader.GetString();
+        if (str is not { Length: 1 })
+        {
+            throw new JsonException("Invalid DataBlockHeaderKey format.");
+        }
+
+        return new DataBlockHeaderValue(str[0]);
+    }
+
+    public override void Write(Utf8JsonWriter writer, DataBlockHeaderValue value, JsonSerializerOptions options)
+    {
+        writer.WriteStringValue([value]);
     }
 }

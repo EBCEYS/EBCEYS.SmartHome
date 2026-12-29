@@ -1,7 +1,7 @@
 using System.Reflection;
 using JetBrains.Annotations;
 
-namespace SmartHome.BlockCode.Types;
+namespace SmartHome.BlockCode.Types.DataBlocks;
 
 /// <summary>
 ///     The <see cref="BlockCodeDataBlockBase" /> properties.

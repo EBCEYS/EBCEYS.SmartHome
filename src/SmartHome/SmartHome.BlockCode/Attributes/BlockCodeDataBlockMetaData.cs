@@ -1,4 +1,4 @@
-using SmartHome.BlockCode.Types;
+using SmartHome.BlockCode.Types.DataBlocks;
 
 namespace SmartHome.BlockCode.Attributes;
 

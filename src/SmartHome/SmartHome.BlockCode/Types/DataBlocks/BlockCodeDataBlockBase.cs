@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 using JetBrains.Annotations;
 using SmartHome.BlockCode.Attributes;
 
-namespace SmartHome.BlockCode.Types;
+namespace SmartHome.BlockCode.Types.DataBlocks;
 
 /// <summary>
 ///     The code-block data block base class.
@@ -28,15 +28,16 @@ public abstract record BlockCodeDataBlockBase
 ///     The data block headers.
 /// </summary>
 [PublicAPI]
-public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
+public sealed class DataBlockHeaders : IReadOnlyDictionary<DataBlockHeaderKey, DataBlockHeaderValue>,
+    IEquatable<DataBlockHeaders>
 {
-    private readonly FrozenDictionary<char, char> _internal;
+    private readonly FrozenDictionary<DataBlockHeaderKey, DataBlockHeaderValue> _internal;
 
     /// <summary>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The key value pairs to be headers.</param>
-    public DataBlockHeaders(KeyValuePair<char, char>[] pairs)
+    public DataBlockHeaders(KeyValuePair<DataBlockHeaderKey, DataBlockHeaderValue>[] pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Key, x => x.Value);
     }
@@ -45,7 +46,7 @@ public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The key value pairs to be headers.</param>
-    public DataBlockHeaders(IReadOnlyDictionary<char, char> pairs)
+    public DataBlockHeaders(IReadOnlyDictionary<DataBlockHeaderKey, DataBlockHeaderValue> pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Key, x => x.Value);
     }
@@ -54,13 +55,22 @@ public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
     ///     Initiates the new instance of <see cref="DataBlockHeaders" />.
     /// </summary>
     /// <param name="pairs">The pairs.</param>
-    public DataBlockHeaders(params ValueTuple<char, char>[] pairs)
+    public DataBlockHeaders(params ValueTuple<DataBlockHeaderKey, DataBlockHeaderValue>[] pairs)
     {
         _internal = pairs.ToFrozenDictionary(x => x.Item1, x => x.Item2);
     }
 
     /// <inheritdoc />
-    public IEnumerator<KeyValuePair<char, char>> GetEnumerator()
+    public bool Equals(DataBlockHeaders? other)
+    {
+        return other is not null &&
+               _internal.Count == other._internal.Count &&
+               _internal.All(x => other._internal.TryGetValue(x.Key, out var value)
+                                  && value == x.Value);
+    }
+
+    /// <inheritdoc />
+    public IEnumerator<KeyValuePair<DataBlockHeaderKey, DataBlockHeaderValue>> GetEnumerator()
     {
         return _internal.GetEnumerator();
     }
@@ -74,23 +84,35 @@ public sealed class DataBlockHeaders : IReadOnlyDictionary<char, char>
     public int Count => _internal.Count;
 
     /// <inheritdoc />
-    public bool ContainsKey(char key)
+    public bool ContainsKey(DataBlockHeaderKey key)
     {
         return _internal.ContainsKey(key);
     }
 
     /// <inheritdoc />
-    public bool TryGetValue(char key, out char value)
+    public bool TryGetValue(DataBlockHeaderKey key, out DataBlockHeaderValue value)
     {
         return _internal.TryGetValue(key, out value);
     }
 
     /// <inheritdoc />
-    public char this[char key] => _internal[key];
+    public DataBlockHeaderValue this[DataBlockHeaderKey key] => _internal[key];
 
     /// <inheritdoc />
-    public IEnumerable<char> Keys => _internal.Keys;
+    public IEnumerable<DataBlockHeaderKey> Keys => _internal.Keys;
 
     /// <inheritdoc />
-    public IEnumerable<char> Values => _internal.Values;
+    public IEnumerable<DataBlockHeaderValue> Values => _internal.Values;
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as DataBlockHeaders);
+    }
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        return _internal.GetHashCode();
+    }
 }

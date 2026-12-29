@@ -13,9 +13,8 @@ namespace SmartHome.BlockCode.Parsing.Parser;
 public sealed class BlockCodeParser(BlockCodeParserOptions opts) : IBlockCodeParser
 {
     private readonly
-        ConcurrentDictionary<Type, (BlockCodeValidationResult[] Validation, DataPropertyInfo[] DataProps,
-            ValuePropertyInfo[]
-            ValueProps)>
+        ConcurrentDictionary<Type,
+            (BlockCodeValidationResult[] Validation, DataPropertyInfo[] DataProps, ValuePropertyInfo[] ValueProps)>
         _cache = new();
 
     /// <inheritdoc />

@@ -58,7 +58,7 @@ public readonly struct BlockCodeNumber : IBlockCodeValue, IEquatable<BlockCodeNu
     /// <inheritdoc />
     public bool Equals(BlockCodeNumber other)
     {
-        return _vals.SequenceEqual(other._vals);
+        return GetValue.Equals(other.GetValue, StringComparison.InvariantCultureIgnoreCase);
     }
 
     /// <inheritdoc />

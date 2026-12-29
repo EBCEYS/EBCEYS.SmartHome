@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using SmartHome.BlockCode.Exception;
 using SmartHome.BlockCode.Types;
+using SmartHome.BlockCode.Types.DataBlocks;
 
 namespace SmartHome.BlockCode.Parsing.ParsingFactories;
 
@@ -94,7 +95,7 @@ internal class DataBlockFactory(BlockCodeSerializerOptions opts)
 
         return (FormatStringBefore(Encoding.GetString(name)),
             new DataBlockHeaders(headers
-                .Select(x => new KeyValuePair<char, char>((char)x.Key, (char)x.Value))
+                .Select(x => new KeyValuePair<DataBlockHeaderKey, DataBlockHeaderValue>(x.Key, x.Value))
                 .ToArray()));
 
         void Throw(ReadOnlySpan<byte> readOnlySpan)
