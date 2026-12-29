@@ -55,3 +55,43 @@ public class DataBlockHeadersConverter : JsonConverter<DataBlockHeaders>
         writer.WriteEndObject();
     }
 }
+
+public class DataBlockKeyConverter : JsonConverter<DataBlockHeaderKey>
+{
+    public override DataBlockHeaderKey Read(ref Utf8JsonReader reader, Type typeToConvert,
+        JsonSerializerOptions options)
+    {
+        var str = reader.GetString();
+        if (str is not { Length: 1 })
+        {
+            throw new JsonException("Invalid DataBlockHeaderKey format.");
+        }
+
+        return new DataBlockHeaderKey(str[0]);
+    }
+
+    public override void Write(Utf8JsonWriter writer, DataBlockHeaderKey value, JsonSerializerOptions options)
+    {
+        writer.WriteStringValue([value]);
+    }
+}
+
+public class DataBlockValueConverter : JsonConverter<DataBlockHeaderValue>
+{
+    public override DataBlockHeaderValue Read(ref Utf8JsonReader reader, Type typeToConvert,
+        JsonSerializerOptions options)
+    {
+        var str = reader.GetString();
+        if (str is not { Length: 1 })
+        {
+            throw new JsonException("Invalid DataBlockHeaderKey format.");
+        }
+
+        return new DataBlockHeaderValue(str[0]);
+    }
+
+    public override void Write(Utf8JsonWriter writer, DataBlockHeaderValue value, JsonSerializerOptions options)
+    {
+        writer.WriteStringValue([value]);
+    }
+}

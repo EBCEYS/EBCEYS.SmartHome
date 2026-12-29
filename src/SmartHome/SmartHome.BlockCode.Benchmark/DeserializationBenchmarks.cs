@@ -33,7 +33,9 @@ public class DeserializationBenchmarks
             new BlockCodePropsConverter<BlockCodeBoolean>(),
             new BlockCodePropsConverter<BlockCodeNumber>(),
             new BlockCodePropsConverter<BlockCodeBytes>(),
-            new DataBlockHeadersConverter()
+            new DataBlockHeadersConverter(),
+            new DataBlockKeyConverter(),
+            new DataBlockValueConverter()
         }
     };
 

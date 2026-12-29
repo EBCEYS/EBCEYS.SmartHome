@@ -45,7 +45,10 @@ public class SerializationBenchmark
                 new BlockCodePropsConverter<BlockCodeBit>(),
                 new BlockCodePropsConverter<BlockCodeBoolean>(),
                 new BlockCodePropsConverter<BlockCodeNumber>(),
-                new BlockCodePropsConverter<BlockCodeBytes>()
+                new BlockCodePropsConverter<BlockCodeBytes>(),
+                new DataBlockHeadersConverter(),
+                new DataBlockKeyConverter(),
+                new DataBlockValueConverter()
             }
         };
     }
