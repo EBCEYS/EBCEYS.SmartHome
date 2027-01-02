@@ -19,11 +19,19 @@
 
 
     <ItemGroup>
-      <PackageReference Include="Ebceys.Infrastructure" Version="1.0.63" />
+        <PackageReference Include="Ebceys.Infrastructure" Version="1.0.63"/>
     </ItemGroup>
 
 
     <ItemGroup>
-      <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj" />
+        <ProjectReference Include="..\SmartHome.BlockCode\SmartHome.BlockCode.csproj"/>
     </ItemGroup>
+
+    <!-- Copy external assembly XML documentation files to output directory -->
+    <Target Name="CopyExternalXmlDocs" AfterTargets="Build">
+        <ItemGroup>
+            <ExternalXmlDocs Include="$(PkgEbceys_Infrastructure)\lib\net*\Ebceys.Infrastructure.xml"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(ExternalXmlDocs)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true"/>
+    </Target>
 </Project>

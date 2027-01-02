@@ -1,6 +1,7 @@
 # BACKEND
 
 *.DotSettings.user
+*.Development.json
 
 [Dd]ebug/
 [Dd]ebugPublic/

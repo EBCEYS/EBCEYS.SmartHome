@@ -15,7 +15,6 @@ namespace SmartHome.BlockCode;
 public class BlockCodeSerializer : IBlockCodeSerializer
 {
     private readonly DataBlockFactory _dataBlockFactory;
-    private readonly BlockCodeSerializerOptions _opts;
 
     private readonly ValueBlockFactory _valueFactory;
 
@@ -24,10 +23,17 @@ public class BlockCodeSerializer : IBlockCodeSerializer
     /// </summary>
     public BlockCodeSerializer(BlockCodeSerializerOptions? opts = null)
     {
-        _opts = opts ?? new BlockCodeSerializerOptions();
-        _valueFactory = new ValueBlockFactory(_opts);
-        _dataBlockFactory = new DataBlockFactory(_opts);
+        Options = opts ?? new BlockCodeSerializerOptions();
+        _valueFactory = new ValueBlockFactory(Options);
+        _dataBlockFactory = new DataBlockFactory(Options);
     }
+
+    /// <summary>
+    ///     The serializer options.
+    /// </summary>
+    public BlockCodeSerializerOptions Options { get; }
+
+    private static IEqualityComparer<string> DeserializingComparer => StringComparer.InvariantCultureIgnoreCase;
 
     /// <summary>
     ///     Gets the <see cref="BlockCodeSerializer" /> instance with default <see cref="BlockCodeSerializerOptions" />.
@@ -42,16 +48,16 @@ public class BlockCodeSerializer : IBlockCodeSerializer
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(type);
 
-        var errs = _opts.Parser.ParseType(type, out var datas, out var vals);
+        var errs = Options.Parser.ParseType(type, out var datas, out var vals);
         ThrowIfError(errs);
 
         var parameters = new InstanceParameters();
-        var dataToParameters = new Dictionary<string, InstanceParameters>();
-        var valsDict = vals.ToDictionary(x => x.Name);
-        var datasDict = datas.ToDictionary(x => x.Name);
+        var dataToParameters = new Dictionary<string, InstanceParameters>(DeserializingComparer);
+        var valsDict = vals.ToDictionary(x => x.Name, DeserializingComparer);
+        var datasDict = datas.ToDictionary(x => x.Name, DeserializingComparer);
         (string Name, Dictionary<string, ValuePropertyInfo> Props)?
             currentData = null;
-        while (_opts.StreamProcessor.TryReadToken(source, out var token) > 0)
+        while (Options.StreamProcessor.TryReadToken(source, out var token) > 0)
         {
             if (currentData.HasValue)
             {
@@ -59,7 +65,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
                     && currentData.Value.Props.TryGetValue(dataValName, out var dataValProps))
                 {
                     dataToParameters[currentData.Value.Name].Add(
-                        new PropertyValue(_opts.Converter.ConvertTo(dataValValue.Trim(), dataValProps),
+                        new PropertyValue(Options.Converter.ConvertTo(dataValValue.Trim(), dataValProps),
                             dataValProps.PropertyInfo));
                     continue;
                 }
@@ -70,7 +76,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
                 {
                     if (valsDict.TryGetValue(name, out var info))
                     {
-                        parameters.Add(new PropertyValue(_opts.Converter.ConvertTo(value.Trim(), info),
+                        parameters.Add(new PropertyValue(Options.Converter.ConvertTo(value.Trim(), info),
                             info.PropertyInfo));
                         continue;
                     }
@@ -80,10 +86,10 @@ public class BlockCodeSerializer : IBlockCodeSerializer
             if (_dataBlockFactory.TryGetDataBlock(token, out var dataName, out var headers) &&
                 datasDict.TryGetValue(dataName, out var data))
             {
-                _opts.Parser.ParseType(data.Type, out _, out var valProps);
+                Options.Parser.ParseType(data.Type, out _, out var valProps);
                 // no need to check validation errors cause them were checked by parser earlier
                 var metaProps = data.Type.GetMetaPropertiesFromBlockBase();
-                currentData = (dataName, valProps.ToDictionary(x => x.Name, x => x));
+                currentData = (dataName, valProps.ToDictionary(x => x.Name, x => x, DeserializingComparer));
 
                 dataToParameters[dataName] = new InstanceParameters
                 {
@@ -97,14 +103,14 @@ public class BlockCodeSerializer : IBlockCodeSerializer
             foreach (var dataToCreate in dataToParameters)
             {
                 var dataInfo = datasDict[dataToCreate.Key];
-                var instance = _opts.InstanceInitializer.CreateDataBlockInstance(dataInfo.Type, dataToCreate.Value);
+                var instance = Options.InstanceInitializer.CreateDataBlockInstance(dataInfo.Type, dataToCreate.Value);
                 parameters.Add(new PropertyValue(instance, dataInfo.PropertyInfo));
             }
         }
 
         if (parameters.Count > 0)
         {
-            return _opts.InstanceInitializer.CreateWholeInstance(type, parameters);
+            return Options.InstanceInitializer.CreateWholeInstance(type, parameters);
         }
 
         return Activator.CreateInstance(type);
@@ -117,7 +123,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
     private void ThrowIfError(BlockCodeValidationResult[] validationResult)
     {
         if (validationResult is { Length: > 0 }
-            && validationResult.Any(x => (int)x.Criticality >= (int)_opts.MaxValidationCriticality))
+            && validationResult.Any(x => (int)x.Criticality >= (int)Options.MaxValidationCriticality))
         {
             throw new BlockCodeSerializerException(validationResult);
         }
@@ -139,7 +145,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
             throw new InvalidOperationException($"The {nameof(value)} is not an instance of {type}!");
         }
 
-        var validationResult = _opts.Parser.ParseType(type, out var dataProps, out var valueProps);
+        var validationResult = Options.Parser.ParseType(type, out var dataProps, out var valueProps);
         ThrowIfError(validationResult);
 
         return valueProps.Sum(p => WriteValueProperty(target, value, p)) +
@@ -148,7 +154,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
 
     private int WriteDataProperty(Stream target, object srcValue, DataPropertyInfo prop)
     {
-        var dataPropValidationResult = _opts.Parser.ParseType(prop.Type, out _, out var valueProps);
+        var dataPropValidationResult = Options.Parser.ParseType(prop.Type, out _, out var valueProps);
         ThrowIfError(dataPropValidationResult);
 
         var block = prop.GetBase(srcValue);
@@ -160,7 +166,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
 
         var blockBytes = _dataBlockFactory.Create(prop.Name, block);
 
-        _opts.StreamProcessor.WriteToken(target, blockBytes);
+        Options.StreamProcessor.WriteToken(target, blockBytes);
 
         var value = prop.PropertyInfo.GetValue(srcValue);
 
@@ -175,7 +181,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
     private int WriteValueProperty(Stream target, object value, ValuePropertyInfo prop)
     {
         var valueBase = prop.GetBase(value);
-        var valueString = _opts.Converter.ConvertFrom(valueBase, prop);
+        var valueString = Options.Converter.ConvertFrom(valueBase, prop);
 
         if (valueString is null)
         {
@@ -184,7 +190,7 @@ public class BlockCodeSerializer : IBlockCodeSerializer
 
         var bytes = _valueFactory.Create(prop.Name, valueString);
 
-        _opts.StreamProcessor.WriteToken(target, bytes);
+        Options.StreamProcessor.WriteToken(target, bytes);
 
         return bytes.Length;
     }

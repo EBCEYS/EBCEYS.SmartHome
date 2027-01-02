@@ -14,8 +14,7 @@ public abstract class TestBase
 public sealed class TestCaseSourceAttribute<T>() : TestCaseSourceAttribute(typeof(T)) where T : IEnumerable;
 
 [UsedImplicitly]
-[PublicAPI]
-public class SerializersTestCaseSource : IEnumerable
+internal class SerializersTestCaseSource : IEnumerable
 {
     public IEnumerator GetEnumerator()
     {
@@ -33,10 +32,10 @@ public class SerializersTestCaseSource : IEnumerable
         {
             Case = EBlockCodeCase.Lower
         }, "Case: lower");
-        /*yield return Create(new BlockCodeSerializerOptions
+        yield return Create(new BlockCodeSerializerOptions
         {
             Case = EBlockCodeCase.Upper
-        }, "Case: upper");*/
+        }, "Case: upper");
         yield return Create(new BlockCodeSerializerOptions
         {
             Case = EBlockCodeCase.Original

@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Ebceys.Infrastructure" Version="1.0.63" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\SmartHome.BlockCode.AspNetCore.Swagger\SmartHome.BlockCode.AspNetCore.Swagger.csproj" />
+        <ProjectReference Include="..\SmartHome.BlockCode.AspNetCore\SmartHome.BlockCode.AspNetCore.csproj" />
+    </ItemGroup>
+
+    <!-- Copy external assembly XML documentation files to output directory -->
+    <Target Name="CopyExternalXmlDocs" AfterTargets="Build">
+        <ItemGroup>
+            <ExternalXmlDocs Include="$(PkgEbceys_Infrastructure)\lib\net*\Ebceys.Infrastructure.xml"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(ExternalXmlDocs)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true"/>
+    </Target>
+    
+</Project>

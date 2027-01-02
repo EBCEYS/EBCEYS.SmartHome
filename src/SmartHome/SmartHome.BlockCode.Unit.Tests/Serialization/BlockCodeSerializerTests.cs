@@ -13,63 +13,34 @@ using SmartHome.BlockCode.Types.Converters;
 using SmartHome.BlockCode.Types.DataBlocks;
 using SmartHome.BlockCode.Types.Values;
 
+// ReSharper disable UnusedMember.Local
+
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
 namespace SmartHome.BlockCode.Unit.Tests.Serialization;
 
 public class BlockCodeSerializerTests : TestBase
 {
-    private IBlockCodeSerializer _serializerDefault = null!;
-    private IBlockCodeSerializer _serializerIntended = null!;
-
-    [SetUp]
-    public void Setup()
-    {
-        _serializerIntended = new BlockCodeSerializer(new BlockCodeSerializerOptions
-        {
-            WriteIntended = true
-        });
-        _serializerDefault = BlockCodeSerializer.Instance;
-    }
-
-
-    [Test]
-    public void When_SerializeToString_With_DefaultTestDto_Result_Serialized()
+    [TestCaseSource(typeof(SerializersTestCaseSource))]
+    public void When_SerializeToString_With_DefaultTestDto_Result_Serialized(BlockCodeSerializer serializer)
     {
         // ARRANGE:
         var src = CreateTestDto();
 
         // ACT:
-        var str = _serializerIntended.SerializeToString(src);
+        var str = serializer.SerializeToString(src);
         TestContext.WriteLine("Serialized:\n" + str);
-        var des = _serializerIntended.Deserialize<TestDto>(str);
-        TestContext.WriteLine("Deserialized:\n" + _serializerIntended.SerializeToString(des!));
+        var des = serializer.Deserialize<TestDto>(str);
+        TestContext.WriteLine("Deserialized:\n" + serializer.SerializeToString(des!));
 
         // ASSERT:
         des.Should().NotBeNull();
         des.Should().BeEquivalentTo(src);
     }
 
-    [Test]
-    public void When_SerializeToString_With_DefaultTestDtoAndDefaultSerializer_Result_Serialized()
-    {
-        // ARRANGE:
-        var src = CreateTestDto();
-
-        // ACT:
-        var str = _serializerDefault.SerializeToString(src);
-        TestContext.WriteLine("Serialized:\n" + str);
-        var des = _serializerDefault.Deserialize<TestDto>(str);
-        TestContext.WriteLine("Deserialized:\n" + _serializerDefault.SerializeToString(des!));
-
-        // ASSERT:
-        des.Should().NotBeNull();
-        des.Should().BeEquivalentTo(src);
-    }
-
-    [Test]
-    [Ignore("For manual runs only! Will be replaced to BenchmarkDotnet project later.")]
-    public void SameObjectSerialization_Json_CheckResSize()
+    [TestCaseSource(typeof(SerializersTestCaseSource))]
+    [Ignore("For manual runs only! See BenchmarkDotnet project.")]
+    public void SameObjectSerialization_Json_CheckResSize(BlockCodeSerializer serializer)
     {
         // ARRANGE:
         var jsonSettings = new JsonSerializerOptions
@@ -93,7 +64,7 @@ public class BlockCodeSerializerTests : TestBase
         // ACT:
         var jsonBytesUtf8 = JsonSerializer.SerializeToUtf8Bytes(src);
         var jsonBytesAscii = BlockCodeCulture.Encoding.GetBytes(JsonSerializer.Serialize(src, jsonSettings));
-        var blockCodeBytes = _serializerDefault.SerializeToBytes(src);
+        var blockCodeBytes = serializer.SerializeToBytes(src);
 
         const int level = 6;
         var gziped1 = GZipBytes(jsonBytesUtf8);
@@ -102,13 +73,13 @@ public class BlockCodeSerializerTests : TestBase
 
         _ = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8), 10).ToArray();
         _ = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8, jsonSettings), 10).ToArray();
-        _ = CheckTime(() => _serializerDefault.SerializeToString(src), 10).ToArray();
+        _ = CheckTime(() => serializer.SerializeToString(src), 10).ToArray();
 
 
         var jsonBytesTimes = CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8), repeats).ToArray();
         var jsonBytesSlimTimes =
             CheckTime(() => JsonSerializer.Serialize(jsonBytesUtf8, jsonSettings), repeats).ToArray();
-        var blockCodeTimes = CheckTime(() => _serializerDefault.SerializeToString(src), repeats).ToArray();
+        var blockCodeTimes = CheckTime(() => serializer.SerializeToString(src), repeats).ToArray();
 
         // ASSERT:
         TestContext.WriteLine(
@@ -175,77 +146,36 @@ public class BlockCodeSerializerTests : TestBase
         }
     }
 
-    [Test]
-    public void When_SerializeToString_With_DefaultOptions_Result_MatchesExpectedFormat()
+    private static string FormatCase(BlockCodeSerializer s, string str)
+    {
+        return s.Options.Case switch
+        {
+            EBlockCodeCase.Lower => str.ToLowerInvariant(),
+            EBlockCodeCase.Upper => str.ToUpperInvariant(),
+            _ => str
+        };
+    }
+
+    [TestCaseSource(typeof(SerializersTestCaseSource))]
+    public void When_SerializeToString_With_SpecifiedSerializer_Result_MatchesExpectedFormat(
+        BlockCodeSerializer serializer)
     {
         // ARRANGE:
         var dto = new NumberDto();
 
         // ACT:
-        var res = _serializerDefault.SerializeToString(dto);
+        var res = serializer.SerializeToString(dto);
 
         // ASSERT:
-        res.Should().Be("Number=1;");
+        var isIntended = serializer.Options.WriteIntended ? "\n" : "";
+        var expected = $"{FormatCase(serializer, "Number=1;")}{isIntended}";
+        res.Should().Be(expected);
     }
 
-    [Test]
-    public void When_SerializeToString_With_WriteIntended_Result_MatchesExpectedFormat()
+    [TestCaseSource(typeof(SerializersTestCaseSource))]
+    public void When_SerializeToString_With_EmptyDto_And_SpecifiedSerializer_Throws(BlockCodeSerializer serializer)
     {
         // ARRANGE:
-        var src = new NumberDto();
-
-        // ACT:
-        var act = _serializerIntended.SerializeToString(src);
-
-        // ASSERT:
-        act.Should().Be("Number=1;\n");
-    }
-
-    [TestCase(EBlockCodeCase.Original, "Value=1;")]
-    [TestCase(EBlockCodeCase.Lower, "value=1;")]
-    [TestCase(EBlockCodeCase.Upper, "VALUE=1;")]
-    public void When_SerializeToString_With_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case, string expected)
-    {
-        // ARRANGE:
-        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
-        {
-            Case = @case
-        });
-        var src = new CaseDto();
-
-        // ACT:
-        var act = serializer.SerializeToString(src);
-
-        // ASSERT:
-        act.Should().Be(expected);
-    }
-
-    [TestCase(EBlockCodeCase.Original, "Value=1;\n")]
-    [TestCase(EBlockCodeCase.Lower, "value=1;\n")]
-    [TestCase(EBlockCodeCase.Upper, "VALUE=1;\n")]
-    public void When_SerializeToString_With_WriteIntended_And_Case_Result_MatchesExpectedFormat(EBlockCodeCase @case,
-        string expected)
-    {
-        // ARRANGE:
-        var serializer = new BlockCodeSerializer(new BlockCodeSerializerOptions
-        {
-            Case = @case,
-            WriteIntended = true
-        });
-        var src = new CaseDto();
-
-        // ACT:
-        var act = serializer.SerializeToString(src);
-
-        // ASSERT:
-        act.Should().Be(expected);
-    }
-
-    [Test]
-    public void When_SerializeToString_With_EmptyDto_And_DefaultOptions_Throws()
-    {
-        // ARRANGE:
-        var serializer = BlockCodeSerializer.Instance;
         var src = new NoPropertiesDto();
 
         // ACT:
@@ -255,11 +185,11 @@ public class BlockCodeSerializerTests : TestBase
         act.Should().Throw<BlockCodeSerializerException>();
     }
 
-    [Test]
-    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_DefaultOptions_Throws()
+    [TestCaseSource(typeof(SerializersTestCaseSource))]
+    public void When_SerializeToString_With_OnlyPlainPropertiesDto_And_SpecifiedSerializer_Throws(
+        BlockCodeSerializer serializer)
     {
         // ARRANGE:
-        var serializer = BlockCodeSerializer.Instance;
         var src = new OnlyPlainPropertiesDto();
 
         // ACT:
@@ -445,10 +375,5 @@ public class BlockCodeSerializerTests : TestBase
     private record NumberDto
     {
         public BlockCodeNumber Number { get; set; } = 1;
-    }
-
-    private record CaseDto
-    {
-        public BlockCodeNumber Value { get; set; } = 1;
     }
 }

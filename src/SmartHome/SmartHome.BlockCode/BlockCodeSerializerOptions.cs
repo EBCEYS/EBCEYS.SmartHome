@@ -79,5 +79,8 @@ public sealed record BlockCodeSerializerOptions
     /// <summary>
     ///     The serialization case.
     /// </summary>
+    /// <remarks>
+    ///     The case will be used only for serializing. Deserializing is going with case ignoring.
+    /// </remarks>
     public EBlockCodeCase Case { get; init; } = EBlockCodeCase.Original;
 }
